@@ -180,7 +180,7 @@
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
     }
 
-    /* Unified Flat-3D Solid Lip Buttons (Matching start.png, qhost.png, normal.png) */
+    /* Unified Flat-3D Solid Lip Buttons */
     .duo-3d,
     .host-pill,
     .btn-3d-gold,
@@ -311,7 +311,6 @@
       transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease, filter 0.12s ease;
     }
 
-    /* Unlocked state ("جاوب!" - solid bright red-orange circle + solid darker underside thickness lip) */
     .buzzer-unlocked {
       background-color: #f03e08;
       box-shadow: 0 20px 0 #7a2005;
@@ -327,7 +326,6 @@
       box-shadow: 0 5px 0 #7a2005;
     }
 
-    /* Locked state ("لا يمكنك" - solid muted brown circle + solid darker brown underside lip, still pushes down physically on click) */
     .buzzer-locked {
       background-color: #825648;
       box-shadow: 0 20px 0 #472f27;
@@ -338,7 +336,6 @@
       box-shadow: 0 5px 0 #472f27;
     }
 
-    /* Buzzed-in state (solid green circle + solid darker green underside thickness lip) */
     .buzzer-buzzed {
       background-color: #16a34a;
       transform: translateY(10px);
@@ -346,13 +343,11 @@
       cursor: default;
     }
 
-    /* Winner slot static highlight (no animation) */
     .slot-buzzed-winner {
       box-shadow: inset 0 0 0 2px rgba(250, 204, 21, 0.85);
       background-color: #2c2c32 !important;
     }
 
-    /* Logo thick black outer stroke */
     .logo-stroke {
       paint-order: stroke fill;
       stroke: #0b0b0d;
@@ -360,7 +355,6 @@
       stroke-linejoin: round;
     }
 
-    /* Full Interactive HSV / Hue-Saturation-Brightness Color Picker */
     .hsv-picker-box {
       position: relative;
       width: 100%;
@@ -422,7 +416,6 @@
       pointer-events: none;
     }
 
-    /* Responsive adjustments for smaller viewports */
     @media (max-width: 900px) {
       .buzzer-housing {
         width: 128px;
@@ -448,6 +441,7 @@
     <span class="font-extrabold text-salemGold">حكم المباراة (Host)</span>
     <span class="text-white/30">|</span>
     <span class="text-gray-300">رمز الغرفة: <strong id="topRoomCode" class="text-teamBlue font-mono tracking-widest text-base">----</strong></span>
+    <span id="syncStatusBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">مباشر</span>
     <button onclick="copyInviteLink()" class="duo-3d duo-dark duo-mini px-3.5 py-1.5 text-xs sm:text-sm">
       نسخ رابط الدعوة
     </button>
@@ -484,30 +478,26 @@
   <!-- ======================================================================= -->
   <div class="relative z-10 w-full h-full flex items-center justify-between px-3 sm:px-7 py-4 pointer-events-none">
 
-    <!-- 1. LEFT FLOATING PANEL: TEAMS & PLAYERS ROSTER (Always visible like all mockups) -->
+    <!-- 1. LEFT FLOATING PANEL: TEAMS & PLAYERS ROSTER -->
     <aside class="pointer-events-auto floating-panel w-[170px] sm:w-[250px] lg:w-[295px] h-[74vh] max-h-[650px] p-4 sm:p-6 flex flex-col justify-between shrink-0">
-      <!-- Red Team Section (الفريق الأول) -->
       <div class="flex flex-col gap-2.5 sm:gap-3.5">
         <div class="flex items-center justify-between">
           <span id="redScorePill" class="text-xs sm:text-sm font-extrabold text-white/60 bg-[#212124] px-2.5 py-0.5 rounded-full">0</span>
           <h2 id="leftRedTeamTitle" class="font-display font-black text-xl sm:text-3xl tracking-tight" style="color: var(--team-red, #f03e08)">الأحمر</h2>
         </div>
         <div id="redSlotsContainer" class="flex flex-col gap-2.5 sm:gap-3.5">
-          <!-- 3 Dark Pill Slots (#212124) -->
           <div class="h-9 sm:h-11 rounded-full bg-slotDark"></div>
           <div class="h-9 sm:h-11 rounded-full bg-slotDark"></div>
           <div class="h-9 sm:h-11 rounded-full bg-slotDark"></div>
         </div>
       </div>
 
-      <!-- Blue Team Section (الفريق الثاني) -->
       <div class="flex flex-col gap-2.5 sm:gap-3.5">
         <div class="flex items-center justify-between">
           <span id="blueScorePill" class="text-xs sm:text-sm font-extrabold text-white/60 bg-[#212124] px-2.5 py-0.5 rounded-full">0</span>
           <h2 id="leftBlueTeamTitle" class="font-display font-black text-xl sm:text-3xl tracking-tight" style="color: var(--team-blue, #0ec5f5)">الأزرق</h2>
         </div>
         <div id="blueSlotsContainer" class="flex flex-col gap-2.5 sm:gap-3.5">
-          <!-- 3 Dark Pill Slots (#212124) -->
           <div class="h-9 sm:h-11 rounded-full bg-slotDark"></div>
           <div class="h-9 sm:h-11 rounded-full bg-slotDark"></div>
           <div class="h-9 sm:h-11 rounded-full bg-slotDark"></div>
@@ -518,48 +508,35 @@
     <!-- 2. CENTER STAGE: LOGO + START CARD OR QUESTION/ANSWER OVERLAY CARD -->
     <main class="flex-1 h-full flex flex-col items-center justify-center px-3 sm:px-6 relative">
 
-      <!-- =================================================================== -->
-      <!-- VIEW A: START SCREEN (start.png)                                    -->
-      <!-- =================================================================== -->
+      <!-- VIEW A: START SCREEN -->
       <div id="startScreenOverlay" class="pointer-events-auto flex flex-col items-center justify-center w-full max-w-[660px] gap-6 sm:gap-8">
-
-        <!-- Custom Purple Hexagon Logo ("حروف سالم") -->
         <div class="relative flex flex-col items-center justify-center group">
           <div id="customLogoContainer" class="w-[260px] sm:w-[340px] h-[210px] sm:h-[260px] flex items-center justify-center">
-            <!-- Default SVG matching start.png exact purple hexagon + calligraphy -->
             <svg id="defaultLogoSvg" viewBox="0 0 420 330" class="w-full h-full overflow-visible drop-shadow-2xl">
-              <!-- Vibrant Purple Flat-Top Hexagon (#6216ff) -->
               <polygon points="125,38 295,38 375,165 295,292 125,292 45,165" fill="#6216ff" />
-              <!-- Bold White "حروف" top-right with thick black stroke -->
               <text x="255" y="136" text-anchor="middle" fill="#ffffff" font-family="IBM Plex Sans Arabic, sans-serif" font-weight="700" font-size="88" class="logo-stroke">حروف</text>
-              <!-- Bold White "سالم" overlapping bottom-left with thick black stroke -->
               <text x="155" y="242" text-anchor="middle" fill="#ffffff" font-family="IBM Plex Sans Arabic, sans-serif" font-weight="700" font-size="94" class="logo-stroke">سالم</text>
             </svg>
             <img id="uploadedLogoImg" src="" alt="حروف سالم" class="hidden max-w-full max-h-full object-contain drop-shadow-2xl" />
           </div>
 
-          <!-- Discreet Logo Upload Trigger -->
           <label for="logoUploadInput" class="mt-1 opacity-40 hover:opacity-100 transition-opacity cursor-pointer text-[11px] font-bold bg-black/80 text-gray-300 px-3 py-1 rounded-full border border-white/15">
             تغيير الشعار (رفع صورة)
           </label>
           <input id="logoUploadInput" type="file" accept="image/*" class="hidden" onchange="handleCustomLogoUpload(event)" />
         </div>
 
-        <!-- Start Screen Center Black Rounded Card with "سوي جيم" & "خش جيم" -->
         <div id="startButtonsCard" class="floating-panel w-full max-w-[600px] px-6 sm:px-10 py-8 sm:py-11 flex items-center justify-center">
           <div class="grid grid-cols-2 gap-4 sm:gap-7 w-full">
-            <!-- "سوي جيم" (Host / Referee) -->
             <button onclick="createGameAsHost()" class="btn-3d-gold rounded-full py-4 sm:py-6 px-4 font-display font-black text-xl sm:text-3xl tracking-tight text-center">
               سوي جيم
             </button>
-            <!-- "خش جيم" (Join as Player) -->
             <button onclick="openJoinPlayerForm()" class="btn-3d-purple rounded-full py-4 sm:py-6 px-4 font-display font-black text-xl sm:text-3xl tracking-tight text-center">
               خش جيم
             </button>
           </div>
         </div>
 
-        <!-- Join Game Form Card (Appears when clicking "خش جيم") -->
         <div id="joinFormCard" class="hidden floating-panel w-full max-w-[560px] p-6 sm:p-8 flex-col gap-4">
           <div class="flex items-center justify-between">
             <button onclick="closeJoinPlayerForm()" class="text-white/80 hover:text-white text-2xl font-bold px-2" title="رجوع">←</button>
@@ -596,16 +573,10 @@
             دخول اللعبة الآن
           </button>
         </div>
-
       </div>
 
-      <!-- =================================================================== -->
-      <!-- VIEW B: ACTIVE QUESTION / ANSWER CENTER OVERLAY CARD                -->
-      <!-- Matches qhost.png, ahost.png, qnormal.png, anormal.png              -->
-      <!-- =================================================================== -->
+      <!-- VIEW B: ACTIVE QUESTION / ANSWER CENTER OVERLAY CARD -->
       <div id="centerQuestionCard" class="hidden pointer-events-none floating-panel animate-modal-pop w-full max-w-[660px] min-h-[340px] sm:min-h-[410px] p-6 sm:p-9 flex-col justify-between relative">
-
-        <!-- Top Bar: Back Arrow + Private/Public Status Badge for Host -->
         <div class="w-full flex items-center justify-between gap-2">
           <button id="centerCardBackBtn" onclick="handleCenterCardBack()" class="hidden text-white/90 hover:text-white text-2xl sm:text-3xl font-bold leading-none px-2 py-1 transition" title="رجوع">
             ←
@@ -615,7 +586,6 @@
           </span>
         </div>
 
-        <!-- Center Question / Answer Typography -->
         <div id="centerTextBlock" class="flex-1 flex flex-col items-center justify-center text-center px-2 my-3">
           <h2 id="centerMainText" class="font-display font-black text-3xl sm:text-5xl text-white leading-tight">
             هنا يكون السؤال في البداية؟
@@ -623,20 +593,16 @@
           <p id="centerSubText" class="font-bold text-lg sm:text-2xl text-white/90 mt-3">
             بحرف X
           </p>
-          <!-- Private Answer Pill shown ONLY to the Host so the referee always sees the answer -->
           <div id="hostPrivateAnswerPill" class="hidden mt-4 bg-[#18181c] border border-teamBlue/40 text-teamBlue font-extrabold text-base sm:text-xl px-5 py-2 rounded-full">
             الإجابة: ---
           </div>
         </div>
 
-        <!-- Bottom Action Pills (HOST ONLY: "سؤال آخر" (hidden for 30s after show-all), "عرض السؤال للكل" (disappears once shown), "تحويل", and immediate point award actions) -->
         <div id="hostQuestionButtonsRow" class="hidden flex-col gap-2.5 w-full max-w-[620px] mx-auto pt-2">
-          <!-- Direct fastest-buzzer team award button (appears immediately when a player buzzes first) -->
           <button id="btnAwardFastestTeam" onclick="awardToFastestBuzzerTeam()" class="hidden host-pill duo-emerald py-3 px-4 text-sm sm:text-lg w-full">
             نقطة لفريق اللاعب الأسرع
           </button>
 
-          <!-- Primary question controls -->
           <div class="flex flex-wrap items-center justify-center gap-2.5 w-full">
             <button id="btnNextQuestion" onclick="cycleNextQuestion()" class="host-pill duo-dark py-3 sm:py-3.5 px-4 text-xs sm:text-base flex-1 min-w-[115px]">
               سؤال آخر
@@ -652,7 +618,6 @@
             </button>
           </div>
 
-          <!-- Immediate point-award bar shown as soon as the question is shown to everybody (or someone buzzes first) -->
           <div id="hostLivePointRow" class="hidden grid-cols-3 gap-2.5 sm:gap-3 w-full pt-0.5">
             <button id="btnAwardRedLive" onclick="awardHexToTeam('red')" class="host-pill duo-red py-2.5 sm:py-3 px-3 text-sm sm:text-base">
               للأحمر
@@ -666,7 +631,6 @@
           </div>
         </div>
 
-        <!-- Answer Reveal & Award Point Row ("للأحمر", "للأزرق", "صفر") -->
         <div id="hostAnswerButtonsRow" class="hidden grid-cols-3 gap-3 sm:gap-4 w-full max-w-[540px] mx-auto pt-2">
           <button id="btnAwardRedAns" onclick="awardHexToTeam('red')" class="host-pill duo-red py-3.5 sm:py-4 px-4 text-base sm:text-xl">
             للأحمر
@@ -679,13 +643,10 @@
           </button>
         </div>
 
-        <!-- Spacer for Player view so text stays vertically balanced like qnormal.png & anormal.png -->
         <div id="playerCenterSpacer" class="h-4"></div>
       </div>
 
-      <!-- =================================================================== -->
-      <!-- VIEW C: VICTORY OVERLAY CARD (When Red connects L-R or Blue T-B)    -->
-      <!-- =================================================================== -->
+      <!-- VIEW C: VICTORY OVERLAY CARD -->
       <div id="victoryOverlayCard" class="hidden pointer-events-none floating-panel animate-modal-pop w-full max-w-[580px] p-8 sm:p-10 flex-col items-center text-center gap-5 border-2 border-white/15">
         <div class="text-5xl">🏆</div>
         <h2 id="victoryHeadline" class="font-display font-black text-4xl sm:text-5xl text-white">فاز الفريق!</h2>
@@ -699,27 +660,21 @@
 
     <!-- 3. RIGHT FLOATING PANEL: "السؤال" + HOST BUZZER CONTROLS OR PLAYER 3D BUZZER -->
     <aside class="pointer-events-auto floating-panel w-[175px] sm:w-[255px] lg:w-[300px] h-[74vh] max-h-[650px] p-4 sm:p-6 flex flex-col justify-between shrink-0">
-
-      <!-- Top Section: "السؤال" Header + Live Question Preview on Player Screen -->
       <div class="flex flex-col gap-3">
         <h2 class="font-display font-black text-xl sm:text-3xl text-white text-right">السؤال</h2>
 
-        <!-- Player Side-Panel Question Text (Matches qnormal.png, anormal.png, normal.png, nonormal.png) -->
         <div id="playerRightQuestionBox" class="hidden text-center mt-2 px-1">
           <p id="playerRightQuestionText" class="font-display font-extrabold text-base sm:text-2xl text-white leading-snug">
             طبعا، هنا يكون السؤال؟
           </p>
         </div>
 
-        <!-- Host Live Buzzer Winner Alert Banner -->
         <div id="hostBuzzedBanner" class="hidden rounded-2xl p-3 text-center border border-white/15 bg-[#18181c] mt-1">
           <span class="text-[11px] text-gray-400 block font-bold">أسرع ضغطة جرس:</span>
           <span id="hostBuzzedPlayerName" class="font-display font-black text-lg sm:text-xl text-white block mt-0.5">---</span>
         </div>
       </div>
 
-      <!-- HOST RIGHT-PANEL CONTROLS (Matches qhost.png & ahost.png exact 4 pills) -->
-      <!-- HOST RIGHT-PANEL CONTROLS (Matches qhost.png & ahost.png exact 4 flat-3D pills) -->
       <div id="hostRightControls" class="hidden flex-col gap-3 sm:gap-4 my-auto">
         <button id="btnUnlockAll" onclick="setBuzzerMode('all')" class="host-pill duo-dark py-3 sm:py-3.5 px-3 text-sm sm:text-lg">
           فتح الأزرار للكل
@@ -735,7 +690,6 @@
         </button>
       </div>
 
-      <!-- PLAYER RIGHT-PANEL FLAT-3D CIRCULAR BUZZER (Note: No disabled attr so CSS :active still pushes down when locked!) -->
       <div id="playerRightBuzzerArea" class="hidden flex-col items-center justify-end gap-3 pb-3">
         <span id="playerBuzzerStatusText" class="font-bold text-sm sm:text-base text-white/90 text-center">
           لا يمكنك
@@ -745,11 +699,9 @@
         </div>
       </div>
 
-      <!-- START SCREEN RIGHT PANEL FOOTER (Subtle room status) -->
       <div id="startRightFooter" class="text-center text-xs text-white/30 font-bold">
         حروف سالم • مباشر
       </div>
-
     </aside>
 
   </div>
@@ -760,696 +712,1528 @@
   <div id="customQaModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="floating-panel border border-white/15 w-full max-w-xl p-6 flex flex-col gap-4 my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="font-display font-black text-2xl text-white">إعدادات اللعبة والأسئلة</h3>
         <button onclick="closeCustomQaModal()" class="text-gray-400 hover:text-white text-2xl font-bold">✕</button>
+        <h3 class="font-display font-black text-xl text-white">إعدادات المباراة والأسئلة</h3>
       </div>
 
-      <!-- Team Names & Colors Customization Section -->
-      <div class="bg-[#141417] border border-white/10 rounded-2xl p-4 flex flex-col gap-3">
-        <p class="font-extrabold text-sm text-amber-300">تخصيص أسماء وألوان الفرق (منتقي ألوان كامل)</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <!-- Team 1 (Left-Right Path) -->
-          <div class="bg-[#1b1b20] p-3.5 rounded-xl border border-white/10 flex flex-col gap-2.5">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-bold text-gray-400">الفريق الأول (يمين ↔ يسار)</label>
-              <span id="team1PreviewDot" class="w-5 h-5 rounded-full border border-white/40" style="background-color: #f03e08"></span>
-            </div>
-            <div class="flex items-center gap-2">
-              <input id="settingTeamRedName" type="text" maxlength="14" value="الأحمر" class="flex-1 bg-[#121215] border border-white/15 rounded-xl px-3 py-2 text-white font-bold text-sm outline-none" />
-              <input id="settingTeamRedColor" type="text" maxlength="7" value="#f03e08" dir="ltr" oninput="handleHexInput('red', this.value)" class="w-24 bg-[#121215] border border-white/15 rounded-xl px-2.5 py-2 text-white font-mono text-xs text-center uppercase outline-none" />
-            </div>
-            <!-- 2D Saturation / Brightness Box -->
-            <div id="team1SatValBox" class="hsv-picker-box" style="background-color: hsl(14, 100%, 50%)">
-              <div class="hsv-sat-layer"></div>
-              <div class="hsv-val-layer"></div>
-              <div id="team1SatValPuck" class="hsv-puck" style="left: 97%; top: 6%"></div>
-            </div>
-            <!-- 360-Degree Rainbow Hue Slider -->
-            <div id="team1HueTrack" class="hsv-hue-track" dir="ltr">
-              <div id="team1HueThumb" class="hsv-hue-thumb" style="left: 4%; background-color: hsl(14, 100%, 50%)"></div>
-            </div>
-            <!-- Quick Preset Swatches -->
-            <div class="flex items-center gap-1.5 pt-0.5">
-              <button type="button" onclick="applyPresetTeamColor('red','#f03e08')" class="w-5 h-5 rounded-full bg-[#f03e08] border border-white/30"></button>
-              <button type="button" onclick="applyPresetTeamColor('red','#e11d48')" class="w-5 h-5 rounded-full bg-[#e11d48] border border-white/30"></button>
-              <button type="button" onclick="applyPresetTeamColor('red','#f59e0b')" class="w-5 h-5 rounded-full bg-[#f59e0b] border border-white/30"></button>
-              <button type="button" onclick="applyPresetTeamColor('red','#9333ea')" class="w-5 h-5 rounded-full bg-[#9333ea] border border-white/30"></button>
-              <button type="button" onclick="applyPresetTeamColor('red','#22c55e')" class="w-5 h-5 rounded-full bg-[#22c55e] border border-white/30"></button>
-            </div>
-          </div>
-
-          <!-- Team 2 (Top-Bottom Path) -->
-          <div class="bg-[#1b1b20] p-3.5 rounded-xl border border-white/10 flex flex-col gap-2.5">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-bold text-gray-400">الفريق الثاني (أعلى ↕ أسفل)</label>
-              <span id="team2PreviewDot" class="w-5 h-5 rounded-full border border-white/40" style="background-color: #0ec5f5"></span>
-            </div>
-            <div class="flex items-center gap-2">
-              <input id="settingTeamBlueName" type="text" maxlength="14" value="الأزرق" class="flex-1 bg-[#121215] border border-white/15 rounded-xl px-3 py-2 text-white font-bold text-sm outline-none" />
-              <input id="settingTeamBlueColor" type="text" maxlength="7" value="#0ec5f5" dir="ltr" oninput="handleHexInput('blue', this.value)" class="w-24 bg-[#121215] border border-white/15 rounded-xl px-2.5 py-2 text-white font-mono text-xs text-center uppercase outline-none" />
-            </div>
-            <!-- 2D Saturation / Brightness Box -->
-            <div id="team2SatValBox" class="hsv-picker-box" style="background-color: hsl(192, 100%, 50%)">
-              <div class="hsv-sat-layer"></div>
-              <div class="hsv-val-layer"></div>
-              <div id="team2SatValPuck" class="hsv-puck" style="left: 94%; top: 4%"></div>
-            </div>
-            <!-- 360-Degree Rainbow Hue Slider -->
-            <div id="team2HueTrack" class="hsv-hue-track" dir="ltr">
-              <div id="team2HueThumb" class="hsv-hue-thumb" style="left: 53%; background-color: hsl(192, 100%, 50%)"></div>
-            </div>
-            <!-- Quick Preset Swatches -->
-            <div class="flex items-center gap-1.5 pt-0.5">
-              <button type="button" onclick="applyPresetTeamColor('blue','#0ec5f5')" class="w-5 h-5 rounded-full bg-[#0ec5f5] border border-white/30"></button>
-              <button type="button" onclick="applyPresetTeamColor('blue','#10b981')" class="w-5 h-5 rounded-full bg-[#10b981] border border-white/30"></button>
-              <button type="button" onclick="applyPresetTeamColor('blue','#3b82f6')" class="w-5 h-5 rounded-full bg-[#3b82f6] border border-white/30"></button>
-              <button type="button" onclick="applyPresetTeamColor('blue','#ec4899')" class="w-5 h-5 rounded-full bg-[#ec4899] border border-white/30"></button>
-              <button type="button" onclick="applyPresetTeamColor('blue','#eab308')" class="w-5 h-5 rounded-full bg-[#eab308] border border-white/30"></button>
-            </div>
-          </div>
-        </div>
-        <button type="button" onclick="saveTeamSettings()" class="duo-3d duo-emerald py-2 px-4 text-xs sm:text-sm self-end">
-          حفظ ومزامنة أسماء وألوان الفرق
-        </button>
-      </div>
-
-      <!-- Excel / CSV Spreadsheet Upload Box -->
-      <div class="bg-[#141417] border border-dashed border-salemPurple/60 rounded-2xl p-4 flex flex-col gap-2.5">
+      <!-- Firebase Realtime Sync Configuration (Saved per browser/room) -->
+      <div class="bg-[#141417] border border-white/10 rounded-2xl p-4 flex flex-col gap-2.5">
         <div class="flex items-center justify-between gap-2">
-          <div>
-            <p class="font-extrabold text-sm text-white">استيراد أسئلة من ملف Excel (.xlsx / .csv)</p>
-            <p class="text-xs text-gray-400 mt-0.5">الأعمدة: <span class="text-amber-300 font-bold">الحرف | السؤال | الإجابة</span></p>
+          <span class="text-xs font-extrabold text-teamBlue">ربط المزامنة المباشرة (Firebase Realtime Database)</span>
+          <span id="firebaseConfigStatus" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-gray-300">غير مربوط</span>
+        </div>
+        <p class="text-[11px] text-gray-400 leading-relaxed">
+          لعب اللاعبين معاً من أجهزة مختلفة يتطلب <code class="text-amber-300">databaseURL</code> و <code class="text-amber-300">apiKey</code> من مشروع Firebase Realtime Database. يمكنك لصق كائن <code class="text-gray-300">firebaseConfig</code> هنا أو تعديله مباشرة في الكود.
+        </p>
+        <textarea id="firebaseConfigInput" rows="4" dir="ltr" placeholder='{
+  "apiKey": "AIza...",
+  "databaseURL": "https://your-project-default-rtdb.firebaseio.com",
+  "projectId": "your-project"
+}' class="w-full bg-[#0b0b0d] border border-white/10 rounded-xl p-2.5 text-xs font-mono text-emerald-300 outline-none focus:border-teamBlue"></textarea>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" onclick="clearFirebaseConfig()" class="duo-3d duo-dark duo-mini px-3 py-1.5 text-xs text-gray-300">مسح الإعداد</button>
+          <button type="button" onclick="saveFirebaseConfigFromInput()" class="duo-3d duo-purple duo-mini px-4 py-1.5 text-xs">حفظ وربط الغرفة</button>
+        </div>
+      </div>
+
+      <!-- Custom Team Names & Interactive HSV Color Pickers -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-[#141417] border border-white/10 rounded-2xl p-4">
+        <div class="flex flex-col gap-2.5">
+          <label class="text-xs font-extrabold text-teamRed">اسم الفريق الأول (أفقي)</label>
+          <input id="customRedNameInput" type="text" maxlength="16" placeholder="الأحمر" class="w-full bg-[#0b0b0d] border border-white/15 rounded-xl px-3 py-2 text-sm font-bold text-white outline-none focus:border-teamRed" />
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-gray-400 font-bold">لون الفريق</span>
+            <span id="redHexReadout" class="text-xs font-mono text-gray-300">#F03E08</span>
           </div>
-          <button type="button" onclick="downloadSampleExcelTemplate()" class="duo-3d duo-dark duo-mini text-xs text-teamBlue px-3.5 py-1.5 shrink-0">
-            تحميل نموذج
-          </button>
+          <div id="redHsvBox" class="hsv-picker-box">
+            <div class="hsv-sat-layer"></div>
+            <div class="hsv-val-layer"></div>
+            <div id="redHsvPuck" class="hsv-puck"></div>
+          </div>
+          <div id="redHueTrack" class="hsv-hue-track">
+            <div id="redHueThumb" class="hsv-hue-thumb"></div>
+          </div>
         </div>
-        <label for="excelUploadInput" class="duo-3d duo-purple text-sm py-2.5 px-4 text-center block">
-          اختيار ملف Excel ورفع الأسئلة
-        </label>
-        <input id="excelUploadInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload(event)" />
+
+        <div class="flex flex-col gap-2.5">
+          <label class="text-xs font-extrabold text-teamBlue">اسم الفريق الثاني (عمودي)</label>
+          <input id="customBlueNameInput" type="text" maxlength="16" placeholder="الأزرق" class="w-full bg-[#0b0b0d] border border-white/15 rounded-xl px-3 py-2 text-sm font-bold text-white outline-none focus:border-teamBlue" />
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-gray-400 font-bold">لون الفريق</span>
+            <span id="blueHexReadout" class="text-xs font-mono text-gray-300">#0EC5F5</span>
+          </div>
+          <div id="blueHsvBox" class="hsv-picker-box">
+            <div class="hsv-sat-layer"></div>
+            <div class="hsv-val-layer"></div>
+            <div id="blueHsvPuck" class="hsv-puck"></div>
+          </div>
+          <div id="blueHueTrack" class="hsv-hue-track">
+            <div id="blueHueThumb" class="hsv-hue-thumb"></div>
+          </div>
+        </div>
       </div>
 
-      <div class="border-t border-white/10 pt-2 flex flex-col gap-3">
-        <p class="text-xs font-extrabold text-gray-400">أو تعديل سؤال حرف محدد يدوياً:</p>
-        <div>
-          <label class="block text-xs font-bold text-gray-400 mb-1">اختر الحرف</label>
-          <select id="qaLetterSelect" onchange="loadQaForSelectedLetter()" class="w-full bg-[#18181b] border border-white/15 rounded-xl px-3.5 py-2 text-white font-bold"></select>
+      <!-- Excel (.xlsx / .xls / .csv) Question Bank Upload -->
+      <div class="bg-[#141417] border border-white/10 rounded-2xl p-4 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-salemGold">رفع بنك أسئلة من ملف إكسل (Excel)</span>
+          <span id="qaCountBadge" class="text-xs font-bold text-gray-400"></span>
         </div>
-
-        <div>
-          <label class="block text-xs font-bold text-gray-400 mb-1">نص السؤال</label>
-          <textarea id="qaQuestionInput" rows="2" class="w-full bg-[#18181b] border border-white/15 rounded-xl px-3.5 py-2 text-white font-bold"></textarea>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-gray-400 mb-1">الإجابة الصحيحة</label>
-          <input id="qaAnswerInput" type="text" class="w-full bg-[#18181b] border border-white/15 rounded-xl px-3.5 py-2 text-teamBlue font-extrabold" />
-        </div>
+        <p class="text-xs text-gray-400 leading-relaxed">
+          ارفع ملف <code class="text-amber-300">.xlsx</code> أو <code class="text-amber-300">.csv</code> يحتوي على أعمدة:
+          <strong>الحرف</strong> (أو Letter)، <strong>السؤال</strong> (أو Question)، <strong>الإجابة</strong> (أو Answer).
+        </p>
+        <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" class="block w-full text-xs text-gray-300 file:mr-0 file:ml-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-extrabold file:bg-salemGold file:text-black hover:file:brightness-110 cursor-pointer" />
       </div>
 
-      <div class="flex justify-end gap-3 pt-1">
-        <button onclick="closeCustomQaModal()" class="host-pill duo-dark px-5 py-2.5 text-sm">إغلاق</button>
-        <button onclick="saveCustomQa()" class="host-pill duo-gold px-6 py-2.5 text-sm">حفظ السؤال</button>
+      <div>
+        <label class="block text-xs font-bold text-gray-400 mb-1.5">الأسئلة والأجوبة (صيغة: حرف | السؤال | الإجابة)</label>
+        <textarea id="customQaTextarea" rows="6" dir="rtl" class="w-full bg-[#141417] border border-white/15 rounded-2xl p-3.5 text-sm text-white font-semibold outline-none focus:border-salemGold leading-relaxed"></textarea>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <button onclick="resetDefaultQaBank()" class="duo-3d duo-dark duo-mini px-4 py-2.5 text-xs text-gray-300">
+          استعادة الافتراضي
+        </button>
+        <button onclick="saveCustomQaBank()" class="duo-3d duo-gold px-6 py-2.5 text-sm">
+          حفظ الإعدادات والأسئلة
+        </button>
       </div>
     </div>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- APPLICATION LOGIC + FIREBASE REAL-TIME CROSS-DEVICE MULTIPLAYER         -->
+  <!-- FIREBASE REALTIME SYNC ENGINE (MODULE SCRIPT)                           -->
   <!-- ======================================================================= -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeApp, deleteApp, getApps } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+    import { getDatabase, ref, set, update, onValue, get } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
 
-    // =========================================================================
-    // 1. 25-LETTER ARABIC TRIVIA BANK (Multiple questions per letter)
-    // =========================================================================
-    const TRIVIA_BANK = {
-      "أ": [
-        { q: "ما هي أكبر قارة في العالم من حيث المساحة؟", a: "آسيا" },
-        { q: "ما هو أسرع حيوان بري في العالم؟", a: "الفهد (أو الأسد ملك الغابة)" },
-        { q: "ما هي عاصمة المملكة الأردنية الهاشمية؟", a: "عمّان (الأردن)" }
-      ],
-      "ب": [
-        { q: "ما هي عاصمة الجمهورية اللبنانية؟", a: "بيروت" },
-        { q: "ما هو الطائر البحري الذي لا يطير ويعيش في القطب الجنوبي؟", a: "بطريق" }
-      ],
-      "ت": [
-        { q: "ما هي الفاكهة التي سقطت على رأس نيوتن؟", a: "تفاحة" },
-        { q: "ما هو الحيوان الزاحف البرمائي ذو الفك القوي؟", a: "تمساح" }
-      ],
-      "ث": [
-        { q: "ما هو الحيوان الذي يُضرب به المثل في المكر؟", a: "ثعلب" },
-        { q: "ما هو الحيوان الزاحف السام الذي يزحف على بطنه؟", a: "ثعبان" }
-      ],
-      "ج": [
-        { q: "ما هو الحيوان الملقب بسفينة الصحراء؟", a: "جمل" },
-        { q: "ما هي أعلى قمة جبلية في العالم؟", a: "جبل إيفرست" }
-      ],
-      "ح": [
-        { q: "ما هو الطائر الذي يرمز للسلام في العالم؟", a: "حمامة" },
-        { q: "ما هو أضخم حيوان بحري على وجه الأرض؟", a: "حوت أزرق" }
-      ],
-      "خ": [
-        { q: "ما هو اسم بيت النحل الذي يصنع فيه العسل؟", a: "خلية" },
-        { q: "ما هو الحيوان الذي يُؤخذ منه الصوف؟", a: "خروف" }
-      ],
-      "د": [
-        { q: "ما هي عاصمة دولة قطر؟", a: "الدوحة" },
-        { q: "ما هو الكائن البحري الذكي الذي يشتهر بالقفز؟", a: "دلفين" }
-      ],
-      "ذ": [
-        { q: "ما هو المعدن النفيس الذي رمزه الكيميائي Au؟", a: "ذهب" },
-        { q: "ما هو الحيوان المفترس الذي يعيش في قطيع ويعوي ليلاً؟", a: "ذئب" }
-      ],
-      "ر": [
-        { q: "ما هي عاصمة المملكة العربية السعودية؟", a: "الرياض" },
-        { q: "ما هو الشهر التاسع في التقويم الهجري؟", a: "رمضان" }
-      ],
-      "ز": [
-        { q: "ما هو أطول حيوان بري من حيث القامة؟", a: "زرافة" },
-        { q: "ما هو الكوكب السادس في المجموعة الشمسية ذو الحلقات؟", a: "زحل" }
-      ],
-      "س": [
-        { q: "ما هو الحيوان البطيء الذي يحمل بيته على ظهره؟", a: "سلحفاة" },
-        { q: "ما هي أسرع سمكة في المحيطات؟", a: "سمكة أبو شراع" }
-      ],
-      "ش": [
-        { q: "ما هو النجم المركزي في مجموعتنا الشمسية؟", a: "شمس" },
-        { q: "ما هو المشروب الساخن الأشهر المصنوع من أوراق نباتية؟", a: "شاي" }
-      ],
-      "ص": [
-        { q: "ما هو الطائر الجارح الذي يشتهر بحدة بصره؟", a: "صقر" },
-        { q: "ما هي أكبر صحراء حارة في العالم؟", a: "الصحراء الكبرى" }
-      ],
-      "ض": [
-        { q: "ما هو الحيوان البرمائي الذي يبدأ حياته كأبو ذنيبة؟", a: "ضفدع" },
-        { q: "ما هو الحرف الذي تنفرد به اللغة العربية وتُسمى باسمه؟", a: "الضاد" }
-      ],
-      "ط": [
-        { q: "ما هي عاصمة اليابان؟", a: "طوكيو" },
-        { q: "ما هو الطائر الجميل ذو الذيل الملون المروحي؟", a: "طاووس" }
-      ],
-      "ظ": [
-        { q: "ما هو الجزء المعتم الذي يتكون عندما يحجب جسم ما الضوء؟", a: "ظل" },
-        { q: "ما هو الحيوان الصحراوي الرشيق شبيه الغزال؟", a: "ظبي" }
-      ],
-      "ع": [
-        { q: "ما هي عاصمة المملكة الأردنية الهاشمية؟", a: "عمّان" },
-        { q: "ما هو السائل الذهبي الذي ينتجه النحل؟", a: "عسل" }
-      ],
-      "غ": [
-        { q: "ما هو الحيوان الرشيق الذي يُضرب به المثل في جمال العيون؟", a: "غزال" },
-        { q: "ما هو الطائر الأسود المعروف بذكائه الشديد؟", a: "غراب" }
-      ],
-      "ف": [
-        { q: "ما هو الحيوان الضخم الذي يمتلك خرطوماً طويلاً؟", a: "فيل" },
-        { q: "ما هي الدولة الأوروبية التي يقع فيها برج إيفل؟", a: "فرنسا" }
-      ],
-      "ق": [
-        { q: "ما هي عاصمة جمهورية مصر العربية؟", a: "القاهرة" },
-        { q: "ما هو الجرم السماوي الذي يدور حول الأرض؟", a: "قمر" }
-      ],
-      "ك": [
-        { q: "ما هو الحيوان الأسترالي الذي يحمل صغاره في جراب؟", a: "كنغر" },
-        { q: "ما هو الكوكب الذي نعيش عليه؟", a: "كوكب الأرض" }
-      ],
-      "ل": [
-        { q: "ما هو الحيوان الذي يُلقب بملك الغابة؟", a: "ليث (الأسد)" },
-        { q: "ما هي الدرة الثمينة التي تُستخرج من المحار؟", a: "لؤلؤ" }
-      ],
-      "م": [
-        { q: "ما هو الكوكب الأحمر في مجموعتنا الشمسية؟", a: "المريخ" },
-        { q: "ما هي المدينة المنورة التي هاجر إليها النبي ﷺ؟", a: "المدينة المنورة" }
-      ],
-      "ن": [
-        { q: "ما هو أطول نهر في قارة أفريقيا؟", a: "نهر النيل" },
-        { q: "ما هي الحشرة النشيطة التي تعيش في مستعمرات منظمة؟", a: "نملة" }
-      ]
+    const BUILTIN_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCT8e3TGX3ecDJPh3zY7EktrbXTMe3fRd0",
+      authDomain: "huroof-337a1.firebaseapp.com",
+      databaseURL: "https://huroof-337a1-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "huroof-337a1",
+      storageBucket: "huroof-337a1.firebasestorage.app",
+      messagingSenderId: "1045201886314",
+      appId: "1:1045201886314:web:efca8fb914091dbcb87e13",
+      measurementId: "G-964HJNPBCF"
     };
 
-    const BOARD_LETTERS = Object.keys(TRIVIA_BANK); // 25 letters for 5x5 staggered honeycomb
+    const STORAGE_FB_KEY = "huroof_salem_firebase_config_v1";
 
-    // =========================================================================
-    // 2. CLOUD FIRESTORE + LOCAL BROADCASTCHANNEL REAL-TIME SYNC
-    // =========================================================================
-    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('huroof_salem_sync_v1') : null;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'huroof-salem-app';
-
-    let db = null;
-    let auth = null;
-    let firebaseUser = null;
-    let isCloudReady = false;
+    let activeDb = null;
+    let activeApp = null;
+    let activeRoomCode = null;
     let unsubscribeRoom = null;
+    let isApplyingRemoteState = false;
 
-    async function initFirebase() {
+    function loadSavedFirebaseConfig() {
       try {
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          const cfg = JSON.parse(__firebase_config);
-          const app = initializeApp(cfg);
-          auth = getAuth(app);
-          db = getFirestore(app);
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
-          }
-          firebaseUser = auth.currentUser;
-          isCloudReady = true;
+        const raw = localStorage.getItem(STORAGE_FB_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.databaseURL) return parsed;
         }
+      } catch (_) {}
+      if (BUILTIN_FIREBASE_CONFIG && BUILTIN_FIREBASE_CONFIG.databaseURL) {
+        return BUILTIN_FIREBASE_CONFIG;
+      }
+      return null;
+    }
+
+    async function ensureFirebaseConnected() {
+      const cfg = loadSavedFirebaseConfig();
+      if (!cfg || !cfg.databaseURL) return null;
+
+      if (activeDb && activeApp) return activeDb;
+
+      try {
+        for (const existing of getApps()) {
+          if (existing.name === "huroofSyncApp") {
+            await deleteApp(existing);
+          }
+        }
+        activeApp = initializeApp(cfg, "huroofSyncApp");
+        activeDb = getDatabase(activeApp);
+        return activeDb;
       } catch (err) {
-        console.warn('Cloud Firestore fallback to local mode:', err);
+        console.error("Firebase init failed:", err);
+        return null;
       }
     }
 
-    function subscribeRoom(code) {
-      const cleanCode = code.trim().toUpperCase();
+    window.getFirebaseConfigText = function () {
+      const cfg = loadSavedFirebaseConfig();
+      return cfg ? JSON.stringify(cfg, null, 2) : "";
+    };
+
+    window.hasFirebaseConfigured = function () {
+      const cfg = loadSavedFirebaseConfig();
+      return Boolean(cfg && cfg.databaseURL);
+    };
+
+    window.saveFirebaseConfigFromInput = async function () {
+      const el = document.getElementById("firebaseConfigInput");
+      if (!el) return;
+      const raw = el.value.trim();
+      if (!raw) {
+        window.clearFirebaseConfig();
+        return;
+      }
+
+      let parsed = null;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (_) {
+        if (raw.startsWith("https://") && raw.includes("firebaseio.com")) {
+          parsed = { databaseURL: raw };
+        }
+      }
+
+      if (!parsed || !parsed.databaseURL) {
+        showToast("تأكد من لصق JSON صحيح يحتوي على databaseURL");
+        return;
+      }
+
+      localStorage.setItem(STORAGE_FB_KEY, JSON.stringify(parsed));
+      activeDb = null;
+      activeApp = null;
+      const db = await ensureFirebaseConnected();
+      if (!db) {
+        showToast("تعذر الاتصال بقاعدة بيانات Firebase");
+        return;
+      }
+
+      if (window.gameState && window.gameState.roomCode) {
+        await window.connectRoomSync(window.gameState.roomCode, window.gameState.role === "host");
+      }
+      updateFirebaseStatusUI();
+      showToast("تم ربط المزامنة المباشرة عبر Firebase ✓");
+    };
+
+    window.clearFirebaseConfig = async function () {
+      localStorage.removeItem(STORAGE_FB_KEY);
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+      activeDb = null;
+      activeApp = null;
+      activeRoomCode = null;
+      const input = document.getElementById("firebaseConfigInput");
+      if (input) input.value = "";
+      updateFirebaseStatusUI();
+      showToast("تم مسح إعداد Firebase");
+    };
+
+    function updateFirebaseStatusUI() {
+      const badge = document.getElementById("firebaseConfigStatus");
+      const topBadge = document.getElementById("syncStatusBadge");
+      const connected = Boolean(window.hasFirebaseConfigured() && activeDb);
+      if (badge) {
+        badge.textContent = connected ? "متصل (مباشر)" : window.hasFirebaseConfigured() ? "مضبوط" : "محلي فقط";
+        badge.className = connected
+          ? "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
+          : "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-gray-300";
+      }
+      if (topBadge) {
+        topBadge.textContent = connected ? "مزامنة سحابية" : "محلي (أضف Firebase)";
+        topBadge.className = connected
+          ? "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
+          : "text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30";
+      }
+    }
+
+    window.syncFirebaseStatusUI = updateFirebaseStatusUI;
+
+    function buildPublicRoomSnapshot(state) {
+      return {
+        roomCode: state.roomCode,
+        boardLetters: state.boardLetters,
+        tileOwners: state.tileOwners,
+        selectedHexIndex: state.selectedHexIndex,
+        activeQuestion: state.activeQuestion,
+        questionPublic: state.questionPublic,
+        questionAnswered: state.questionAnswered,
+        buzzerMode: state.buzzerMode,
+        buzzedPlayer: state.buzzedPlayer,
+        buzzedTeam: state.buzzedTeam,
+        redPlayers: state.redPlayers,
+        bluePlayers: state.bluePlayers,
+        redScore: state.redScore,
+        blueScore: state.blueScore,
+        redTeamName: state.redTeamName,
+        blueTeamName: state.blueTeamName,
+        redTeamColor: state.redTeamColor,
+        blueTeamColor: state.blueTeamColor,
+        winner: state.winner,
+        winningPath: state.winningPath,
+        updatedAt: Date.now()
+      };
+    }
+
+    window.pushRoomStateToCloud = async function (state) {
+      if (isApplyingRemoteState) return;
+      if (!state || !state.roomCode || state.role === "lobby") return;
+      const db = await ensureFirebaseConnected();
+      if (!db) return;
+
+      const cleanCode = state.roomCode.trim().toUpperCase();
+      try {
+        await set(ref(db, `rooms/${cleanCode}`), buildPublicRoomSnapshot(state));
+        updateFirebaseStatusUI();
+      } catch (err) {
+        console.error("Failed pushing room state:", err);
+      }
+    };
+
+    window.joinCloudRoomIfExists = async function (code) {
+      const cleanCode = (code || "").trim().toUpperCase();
+      if (!cleanCode) return { ok: false, reason: "empty" };
+      const db = await ensureFirebaseConnected();
+      if (!db) return { ok: false, reason: "no_firebase" };
+
+      try {
+        const snap = await get(ref(db, `rooms/${cleanCode}`));
+        if (!snap.exists()) {
+          return { ok: false, reason: "not_found" };
+        }
+        return { ok: true, data: snap.val() };
+      } catch (err) {
+        console.error("Error checking room:", err);
+        return { ok: false, reason: "error" };
+      }
+    };
+
+    window.connectRoomSync = async function (code, isHost) {
+      const cleanCode = (code || "").trim().toUpperCase();
       if (!cleanCode) return;
 
-      if (isCloudReady && db && firebaseUser) {
-        if (unsubscribeRoom) unsubscribeRoom();
-        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'salem_rooms', cleanCode);
-        unsubscribeRoom = onSnapshot(ref, (snap) => {
-          if (snap.exists()) {
-            const remoteData = snap.data();
-            if (remoteData && Array.isArray(remoteData.board) && remoteData.board.length === 25) {
-              state = remoteData;
-              renderApp();
-            }
-          }
-        }, (err) => console.error('Room snapshot error:', err));
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
       }
-    }
 
-    async function syncState() {
-      const cleanCode = state.roomCode.toUpperCase();
-      state.updatedAt = Date.now();
+      const db = await ensureFirebaseConnected();
+      updateFirebaseStatusUI();
+      if (!db) return;
 
-      try {
-        localStorage.setItem('salem_room_' + cleanCode, JSON.stringify(state));
-        if (syncChannel) {
-          syncChannel.postMessage({ type: 'SALEM_SYNC', roomCode: cleanCode, state });
+      activeRoomCode = cleanCode;
+      const roomRef = ref(db, `rooms/${cleanCode}`);
+
+      if (isHost) {
+        const existing = await get(roomRef);
+        if (!existing.exists() && window.gameState) {
+          await set(roomRef, buildPublicRoomSnapshot(window.gameState));
         }
-      } catch (e) {}
+      }
 
-      if (isCloudReady && db && firebaseUser) {
+      unsubscribeRoom = onValue(roomRef, (snapshot) => {
+        const remote = snapshot.val();
+        if (!remote || !window.gameState) return;
+        if (window.gameState.role === "lobby") return;
+        if (window.gameState.roomCode !== cleanCode) return;
+
+        isApplyingRemoteState = true;
         try {
-          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'salem_rooms', cleanCode);
-          await setDoc(ref, JSON.parse(JSON.stringify(state)));
-        } catch (err) {
-          console.error('Firestore write error:', err);
+          window.applyRemoteRoomState(remote);
+        } finally {
+          isApplyingRemoteState = false;
         }
-      }
-    }
-
-    if (syncChannel) {
-      syncChannel.onmessage = (ev) => {
-        if (ev.data && ev.data.type === 'SALEM_SYNC' && ev.data.roomCode === state.roomCode) {
-          state = ev.data.state;
-          renderApp();
-        }
-      };
-    }
-
-    // =========================================================================
-    // 3. STATE MANAGEMENT (STRICT NON-PLAYING HOST REFEREE)
-    // =========================================================================
-    let localRole = null; // null (Start Screen) | 'host' | 'player'
-    let localPlayerId = null;
-    let joinTeamChoice = 'auto';
-
-    let state = {
-      roomCode: generateRoomCode(),
-      screenMode: 'start', // 'start' | 'game'
-      teamConfig: {
-        redName: 'الأحمر',
-        redColor: '#f03e08',
-        blueName: 'الأزرق',
-        blueColor: '#0ec5f5'
-      },
-      scores: { red: 0, blue: 0 },
-      players: [], // ONLY joined players (max 3 red, max 3 blue displayed in slots). Host is NEVER in players!
-      board: [], // 25 hexes: 5 columns x 5 rows
-      selectedHexIndex: null,
-      cardPhase: 'none', // 'none' | 'question' | 'answer'
-      questionVisibleToPlayers: false, // Private to Host until "عرض السؤال للكل" is clicked
-      nextQuestionCooldownUntil: 0, // Timestamp when "سؤال آخر" returns (30s after "عرض السؤال للكل")
-      buzzerMode: 'locked', // 'locked' | 'all' | 'red' | 'blue'
-      buzzedPlayer: null, // { id, name, team }
-      winner: null, // null | 'red' | 'blue'
-      winningPath: [],
-      lastClaimedIndex: null
+      });
     };
 
-    function generateRoomCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let out = '';
-      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
-      return out;
-    }
+    ensureFirebaseConnected().then(() => updateFirebaseStatusUI());
+  </script>
 
-    function darkenHexColor(hex, amount = 0.45) {
-      const clean = (hex || '#f03e08').replace('#', '');
-      if (clean.length !== 6) return '#18181b';
-      const r = Math.max(0, Math.floor(parseInt(clean.slice(0, 2), 16) * (1 - amount)));
-      const g = Math.max(0, Math.floor(parseInt(clean.slice(2, 4), 16) * (1 - amount)));
-      const b = Math.max(0, Math.floor(parseInt(clean.slice(4, 6), 16) * (1 - amount)));
-      return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
-    }
+  <!-- ======================================================================= -->
+  <!-- GAME LOGIC & INTERACTIVE HONEYCOMB / BUZZER / HOST ENGINE               -->
+  <!-- ======================================================================= -->
+  <script>
+    const ARABIC_LETTERS = [
+      'أ', 'ب', 'ت', 'ث', 'ج', 'ح', 'خ',
+      'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص',
+      'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق',
+      'ك', 'ل', 'م', 'ن', 'هـ', 'و', 'ي'
+    ];
 
-    function getTeamConfig() {
+    const DEFAULT_QA_BANK = [
+      { letter: 'أ', question: 'عاصمة عربية تبدأ بحرف الألف وتقع على البحر المتوسط؟', answer: 'الإسكندرية / أبوظبي (أقرب: أريحا)' },
+      { letter: 'ب', question: 'ركن من أركان الإسلام يبدأ بحرف الباء؟', answer: 'بر الوالدين ليس ركناً — الإجابة: البيعة/البر؟ لا، أركان الإسلام: الشهادتان، الصلاة، الزكاة، الصوم، الحج' },
+      { letter: 'ت', question: 'فاكهة استوائية لذيذة تبدأ بحرف التاء؟', answer: 'تين' },
+      { letter: 'ث', question: 'حيوان صحراوي ماكر يبدأ بحرف الثاء؟', answer: 'ثعلب' },
+      { letter: 'ج', question: 'سفينة الصحراء تبدأ بحرف الجيم؟', answer: 'جمل' },
+      { letter: 'ح', question: 'حيوان بحري ضخم وذكي يبدأ بحرف الحاء؟', answer: 'حوت' },
+      { letter: 'خ', question: 'كوكب في مجموعتنا الشمسية أو عنصر يبدأ بحرف الخاء؟', answer: 'خس / خاتم سليمان' },
+      { letter: 'د', question: 'دولة خليجية تبدأ بحرف الدال؟', answer: 'دولة الإمارات (أو الدوحة عاصمة قطر)' },
+      { letter: 'ذ', question: 'صفة محمودة تعني قوة الحفظ تبدأ بحرف الذال؟', answer: 'ذكاء' },
+      { letter: 'ر', question: 'ركن أو شعيرة عظيمة تبدأ بحرف الراء؟', answer: 'رمضان' },
+      { letter: 'ز', question: 'كوكب يلقب بتوأم الأرض يبدأ بحرف الزاي؟', answer: 'زحل / الزهرة' },
+      { letter: 'س', question: 'وسيلة مواصلات بحرية أو سلاح قديم يبدأ بحرف السين؟', answer: 'سفينة / سيف' },
+      { letter: 'ش', question: 'نجم مضيء في مركز مجموعتنا الشمسية يبدأ بحرف الشين؟', answer: 'شمس' },
+      { letter: 'ص', question: 'طائر جارح اشتهر عند العرب في الصيد يبدأ بحرف الصاد؟', answer: 'صقر' },
+      { letter: 'ض', question: 'لقب يطلق على اللغة العربية يبدأ بحرف الضاد؟', answer: 'لغة الضاد' },
+      { letter: 'ط', question: 'طائر مغرد أو صفة تعني اللطف تبدأ بحرف الطاء؟', answer: 'طاووس' },
+      { letter: 'ظ', question: 'ظاهرة طبيعية أو حيوان رشيق يبدأ بحرف الظاء؟', answer: 'ظبي' },
+      { letter: 'ع', question: 'عاصمة الأردن تبدأ بحرف العين؟', answer: 'عمان' },
+      { letter: 'غ', question: 'كتلة بخار ماء في السماء تبدأ بحرف الغين؟', answer: 'غيمة' },
+      { letter: 'ف', question: 'أضخم حيوان بري يبدأ بحرف الفاء؟', answer: 'فيل' },
+      { letter: 'ق', question: 'قارة تضم أكبر عدد من السكان تبدأ بحرف القاف؟', answer: 'آسيا (أو القاهرة عاصمة مصر)' },
+      { letter: 'ك', question: 'كوكب اشتهر بحلقاته الجميلة يبدأ بحرف الكاف؟', answer: 'كوكب زحل' },
+      { letter: 'ل', question: 'لون يرمز للصفاء والنقاء يبدأ بحرف اللام؟', answer: 'لازوردي / ليلكي' },
+      { letter: 'م', question: 'مدينة منورة أو عاصمة كويتية تبدأ بحرف الميم؟', answer: 'المدينة المنورة / مسقط' },
+      { letter: 'ن', question: 'نهر طويل في إفريقيا يبدأ بحرف النون؟', answer: 'نيل' },
+      { letter: 'هـ', question: 'جهاز تنفسي أو كلمة تعجب تبدأ بحرف الهاء؟', answer: 'هواء' },
+      { letter: 'و', question: 'واحة خضراء وسط الصحراء تبدأ بحرف الواو؟', answer: 'واحة' },
+      { letter: 'ي', question: 'يوم من أيام الأسبوع يبدأ بحرف الياء؟', answer: 'يوم الجمعة / ينبع' }
+    ];
+
+    const ROWS = 5;
+    const COLS = 5;
+
+    let qaBank = JSON.parse(JSON.stringify(DEFAULT_QA_BANK));
+    let questionCursorByLetter = {};
+
+    let gameState = {
+      role: 'lobby',
+      roomCode: '',
+      playerName: '',
+      playerTeam: null,
+      joinTeamChoice: 'auto',
+
+      boardLetters: [],
+      tileOwners: Array(25).fill(null),
+      selectedHexIndex: null,
+
+      activeQuestion: null,
+      questionPublic: false,
+      questionAnswered: false,
+      questionShownAt: 0,
+
+      buzzerMode: 'locked',
+      buzzedPlayer: null,
+      buzzedTeam: null,
+
+      redPlayers: [],
+      bluePlayers: [],
+      redScore: 0,
+      blueScore: 0,
+
+      redTeamName: 'الأحمر',
+      blueTeamName: 'الأزرق',
+      redTeamColor: '#f03e08',
+      blueTeamColor: '#0ec5f5',
+
+      winner: null,
+      winningPath: []
+    };
+    window.gameState = gameState;
+
+    function hexToRgb(hex) {
+      const clean = (hex || '').replace('#', '').trim();
+      if (!/^[0-9a-fA-F]{6}$/.test(clean)) return { r: 240, g: 62, b: 8 };
       return {
-        redName: (state.teamConfig && state.teamConfig.redName) || 'الأحمر',
-        redColor: (state.teamConfig && state.teamConfig.redColor) || '#f03e08',
-        blueName: (state.teamConfig && state.teamConfig.blueName) || 'الأزرق',
-        blueColor: (state.teamConfig && state.teamConfig.blueColor) || '#0ec5f5'
+        r: parseInt(clean.slice(0, 2), 16),
+        g: parseInt(clean.slice(2, 4), 16),
+        b: parseInt(clean.slice(4, 6), 16)
       };
     }
 
-    function applyTeamThemeVariables() {
-      const cfg = getTeamConfig();
-      const root = document.documentElement;
-      const redDark = darkenHexColor(cfg.redColor, 0.45);
-      const blueDark = darkenHexColor(cfg.blueColor, 0.45);
-      root.style.setProperty('--team-red', cfg.redColor);
-      root.style.setProperty('--team-red-dark', redDark);
-      root.style.setProperty('--team1-color', cfg.redColor);
-      root.style.setProperty('--team1-dark', redDark);
-      root.style.setProperty('--team1-glow', cfg.redColor + '66');
-      root.style.setProperty('--team-blue', cfg.blueColor);
-      root.style.setProperty('--team-blue-dark', blueDark);
-      root.style.setProperty('--team2-color', cfg.blueColor);
-      root.style.setProperty('--team2-dark', blueDark);
-      root.style.setProperty('--team2-glow', cfg.blueColor + '66');
+    function rgbToHex(r, g, b) {
+      const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+      return '#' + [clamp(r), clamp(g), clamp(b)].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
     }
 
-    // =========================================================================
-    // HSV / HEX COLOR CONVERSION & FULL INTERACTIVE COLOR PICKER CONTROLLERS
-    // =========================================================================
-    const pickerHSV = {
+    function rgbToHsv(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const d = max - min;
+      let h = 0;
+      const s = max === 0 ? 0 : d / max;
+      const v = max;
+
+      if (d !== 0) {
+        switch (max) {
+          case r: h = ((g - b) / d + (g < b ? 6 : 0)) * 60; break;
+          case g: h = ((b - r) / d + 2) * 60; break;
+          case b: h = ((r - g) / d + 4) * 60; break;
+        }
+      }
+      return { h, s, v };
+    }
+
+    function hsvToRgb(h, s, v) {
+      h = ((h % 360) + 360) % 360;
+      const c = v * s;
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      const m = v - c;
+      let rp = 0, gp = 0, bp = 0;
+
+      if (h < 60) { rp = c; gp = x; bp = 0; }
+      else if (h < 120) { rp = x; gp = c; bp = 0; }
+      else if (h < 180) { rp = 0; gp = c; bp = x; }
+      else if (h < 240) { rp = 0; gp = x; bp = c; }
+      else if (h < 300) { rp = x; gp = 0; bp = c; }
+      else { rp = c; gp = 0; bp = x; }
+
+      return {
+        r: (rp + m) * 255,
+        g: (gp + m) * 255,
+        b: (bp + m) * 255
+      };
+    }
+
+    function darkenHex(hex, factor = 0.56) {
+      const { r, g, b } = hexToRgb(hex);
+      return rgbToHex(r * factor, g * factor, b * factor);
+    }
+
+    function applyTeamThemeColors() {
+      const redHex = /^#[0-9a-fA-F]{6}$/.test(gameState.redTeamColor) ? gameState.redTeamColor.toUpperCase() : '#F03E08';
+      const blueHex = /^#[0-9a-fA-F]{6}$/.test(gameState.blueTeamColor) ? gameState.blueTeamColor.toUpperCase() : '#0EC5F5';
+      gameState.redTeamColor = redHex;
+      gameState.blueTeamColor = blueHex;
+
+      const root = document.documentElement;
+      root.style.setProperty('--team-red', redHex);
+      root.style.setProperty('--team-red-dark', darkenHex(redHex, 0.56));
+      root.style.setProperty('--team-blue', blueHex);
+      root.style.setProperty('--team-blue-dark', darkenHex(blueHex, 0.56));
+
+      const leftRedTitle = document.getElementById('leftRedTeamTitle');
+      const leftBlueTitle = document.getElementById('leftBlueTeamTitle');
+      if (leftRedTitle) leftRedTitle.style.color = redHex;
+      if (leftBlueTitle) leftBlueTitle.style.color = blueHex;
+
+      const optRed = document.getElementById('teamOptRed');
+      const optBlue = document.getElementById('teamOptBlue');
+      if (optRed) optRed.style.color = redHex;
+      if (optBlue) optBlue.style.color = blueHex;
+    }
+
+    const hsvPickerState = {
       red: { h: 14, s: 0.97, v: 0.94 },
       blue: { h: 192, s: 0.94, v: 0.96 }
     };
 
-    function hsvToHex(h, s, v) {
-      const c = v * s;
-      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-      const m = v - c;
-      let r = 0, g = 0, b = 0;
-      if (h < 60) { r = c; g = x; b = 0; }
-      else if (h < 120) { r = x; g = c; b = 0; }
-      else if (h < 180) { r = 0; g = c; b = x; }
-      else if (h < 240) { r = 0; g = x; b = c; }
-      else if (h < 300) { r = x; g = 0; b = c; }
-      else { r = c; g = 0; b = x; }
-      const toHex = (n) => Math.round((n + m) * 255).toString(16).padStart(2, '0');
-      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+    function syncHsvPickersFromGameState() {
+      const rRgb = hexToRgb(gameState.redTeamColor);
+      const bRgb = hexToRgb(gameState.blueTeamColor);
+      hsvPickerState.red = rgbToHsv(rRgb.r, rRgb.g, rRgb.b);
+      hsvPickerState.blue = rgbToHsv(bRgb.r, bRgb.g, bRgb.b);
+      renderSingleHsvPicker('red');
+      renderSingleHsvPicker('blue');
     }
 
-    function hexToHsv(hex) {
-      const clean = (hex || '').replace('#', '');
-      if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
-      const r = parseInt(clean.slice(0, 2), 16) / 255;
-      const g = parseInt(clean.slice(2, 4), 16) / 255;
-      const b = parseInt(clean.slice(4, 6), 16) / 255;
-      const max = Math.max(r, g, b), min = Math.min(r, g, b);
-      const d = max - min;
-      let h = 0;
-      if (d !== 0) {
-        if (max === r) h = 60 * (((g - b) / d) % 6);
-        else if (max === g) h = 60 * ((b - r) / d + 2);
-        else h = 60 * ((r - g) / d + 4);
-      }
-      if (h < 0) h += 360;
-      const s = max === 0 ? 0 : d / max;
-      return { h, s, v: max };
-    }
+    function renderSingleHsvPicker(side) {
+      const st = hsvPickerState[side];
+      const pureHueRgb = hsvToRgb(st.h, 1, 1);
+      const currentRgb = hsvToRgb(st.h, st.s, st.v);
+      const currentHex = rgbToHex(currentRgb.r, currentRgb.g, currentRgb.b);
 
-    function updatePickerUI(teamKey, applyLive = true) {
-      const hsv = pickerHSV[teamKey];
-      const hex = hsvToHex(hsv.h, hsv.s, hsv.v);
-      const prefix = teamKey === 'red' ? 'team1' : 'team2';
+      const box = document.getElementById(side === 'red' ? 'redHsvBox' : 'blueHsvBox');
+      const puck = document.getElementById(side === 'red' ? 'redHsvPuck' : 'blueHsvPuck');
+      const hueTrack = document.getElementById(side === 'red' ? 'redHueTrack' : 'blueHueTrack');
+      const hueThumb = document.getElementById(side === 'red' ? 'redHueThumb' : 'blueHueThumb');
+      const readout = document.getElementById(side === 'red' ? 'redHexReadout' : 'blueHexReadout');
 
-      const satValBox = document.getElementById(`${prefix}SatValBox`);
-      const puck = document.getElementById(`${prefix}SatValPuck`);
-      const hueThumb = document.getElementById(`${prefix}HueThumb`);
-      const dot = document.getElementById(`${prefix}PreviewDot`);
-      const hexInput = document.getElementById(teamKey === 'red' ? 'settingTeamRedColor' : 'settingTeamBlueColor');
-
-      if (satValBox) satValBox.style.backgroundColor = `hsl(${Math.round(hsv.h)}, 100%, 50%)`;
+      if (box) box.style.backgroundColor = rgbToHex(pureHueRgb.r, pureHueRgb.g, pureHueRgb.b);
       if (puck) {
-        puck.style.left = `${(hsv.s * 100).toFixed(1)}%`;
-        puck.style.top = `${((1 - hsv.v) * 100).toFixed(1)}%`;
+        puck.style.left = `${(st.s * 100).toFixed(1)}%`;
+        puck.style.top = `${((1 - st.v) * 100).toFixed(1)}%`;
+        puck.style.backgroundColor = currentHex;
       }
       if (hueThumb) {
-        hueThumb.style.left = `${((hsv.h / 360) * 100).toFixed(1)}%`;
-        hueThumb.style.backgroundColor = `hsl(${Math.round(hsv.h)}, 100%, 50%)`;
+        hueThumb.style.left = `${((st.h / 360) * 100).toFixed(1)}%`;
+        hueThumb.style.backgroundColor = rgbToHex(pureHueRgb.r, pureHueRgb.g, pureHueRgb.b);
       }
-      if (dot) dot.style.backgroundColor = hex;
-      if (hexInput && document.activeElement !== hexInput) {
-        hexInput.value = hex.toUpperCase();
+      if (hueTrack) {
+        hueTrack.style.background = `linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%)`;
       }
+      if (readout) readout.textContent = currentHex;
 
-      if (applyLive) {
-        if (!state.teamConfig) state.teamConfig = getTeamConfig();
-        if (teamKey === 'red') state.teamConfig.redColor = hex;
-        else state.teamConfig.blueColor = hex;
-        applyTeamThemeVariables();
-        renderHoneycomb();
-        const titleEl = document.getElementById(teamKey === 'red' ? 'leftRedTeamTitle' : 'leftBlueTeamTitle');
-        if (titleEl) titleEl.style.color = hex;
+      if (side === 'red') {
+        gameState.redTeamColor = currentHex;
+      } else {
+        gameState.blueTeamColor = currentHex;
       }
+      applyTeamThemeColors();
+      renderHoneycombBoard();
     }
 
-    function initTeamColorPickers() {
-      ['red', 'blue'].forEach((teamKey) => {
-        const prefix = teamKey === 'red' ? 'team1' : 'team2';
-        const satValBox = document.getElementById(`${prefix}SatValBox`);
-        const hueTrack = document.getElementById(`${prefix}HueTrack`);
+    function initHsvColorPickers() {
+      ['red', 'blue'].forEach((side) => {
+        const box = document.getElementById(side === 'red' ? 'redHsvBox' : 'blueHsvBox');
+        const hueTrack = document.getElementById(side === 'red' ? 'redHueTrack' : 'blueHueTrack');
 
-        if (satValBox && !satValBox.dataset.bound) {
-          satValBox.dataset.bound = '1';
-          const moveSatVal = (e) => {
-            const rect = satValBox.getBoundingClientRect();
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        if (box) {
+          const updateSvFromPointer = (clientX, clientY) => {
+            const rect = box.getBoundingClientRect();
             const s = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-            const v = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height));
-            pickerHSV[teamKey].s = s;
-            pickerHSV[teamKey].v = v;
-            updatePickerUI(teamKey, true);
+            const v = Math.max(0, Math.min(1, 1 - ((clientY - rect.top) / rect.height)));
+            hsvPickerState[side].s = s;
+            hsvPickerState[side].v = v;
+            renderSingleHsvPicker(side);
           };
-          satValBox.addEventListener('pointerdown', (e) => {
-            satValBox.setPointerCapture(e.pointerId);
-            moveSatVal(e);
-            const onMove = (ev) => moveSatVal(ev);
+
+          box.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            box.setPointerCapture(e.pointerId);
+            updateSvFromPointer(e.clientX, e.clientY);
+            const onMove = (ev) => updateSvFromPointer(ev.clientX, ev.clientY);
             const onUp = () => {
-              satValBox.removeEventListener('pointermove', onMove);
-              satValBox.removeEventListener('pointerup', onUp);
+              box.removeEventListener('pointermove', onMove);
+              box.removeEventListener('pointerup', onUp);
+              box.removeEventListener('pointercancel', onUp);
             };
-            satValBox.addEventListener('pointermove', onMove);
-            satValBox.addEventListener('pointerup', onUp);
+            box.addEventListener('pointermove', onMove);
+            box.addEventListener('pointerup', onUp);
+            box.addEventListener('pointercancel', onUp);
           });
         }
 
-        if (hueTrack && !hueTrack.dataset.bound) {
-          hueTrack.dataset.bound = '1';
-          const moveHue = (e) => {
+        if (hueTrack) {
+          const updateHueFromPointer = (clientX) => {
             const rect = hueTrack.getBoundingClientRect();
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
             const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-            pickerHSV[teamKey].h = ratio * 360;
-            updatePickerUI(teamKey, true);
+            hsvPickerState[side].h = ratio * 360;
+            renderSingleHsvPicker(side);
           };
+
           hueTrack.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
             hueTrack.setPointerCapture(e.pointerId);
-            moveHue(e);
-            const onMove = (ev) => moveHue(ev);
+            updateHueFromPointer(e.clientX);
+            const onMove = (ev) => updateHueFromPointer(ev.clientX);
             const onUp = () => {
               hueTrack.removeEventListener('pointermove', onMove);
               hueTrack.removeEventListener('pointerup', onUp);
+              hueTrack.removeEventListener('pointercancel', onUp);
             };
             hueTrack.addEventListener('pointermove', onMove);
             hueTrack.addEventListener('pointerup', onUp);
+            hueTrack.addEventListener('pointercancel', onUp);
           });
         }
       });
     }
 
-    window.applyPresetTeamColor = function(teamKey, hex) {
-      const parsed = hexToHsv(hex);
-      if (!parsed) return;
-      pickerHSV[teamKey] = parsed;
-      updatePickerUI(teamKey, true);
-    };
-
-    window.handleHexInput = function(teamKey, rawVal) {
-      const normalized = rawVal.startsWith('#') ? rawVal : '#' + rawVal;
-      const parsed = hexToHsv(normalized);
-      if (parsed) {
-        pickerHSV[teamKey] = parsed;
-        updatePickerUI(teamKey, true);
+    function generateBoardLetters() {
+      const pool = [...ARABIC_LETTERS];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
       }
-    };
+      return pool.slice(0, 25);
+    }
 
-    function buildFreshBoard() {
-      const shuffled = [...BOARD_LETTERS].sort(() => Math.random() - 0.5);
-      const board = [];
-      let idx = 0;
-      for (let col = 0; col < 5; col++) {
-        for (let row = 0; row < 5; row++) {
-          board.push({
-            index: idx,
-            col,
-            row,
-            letter: shuffled[idx],
-            owner: null, // null | 'red' | 'blue'
-            qIdx: 0
-          });
-          idx++;
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function getHexNeighbors(index) {
+      const r = Math.floor(index / COLS);
+      const c = index % COLS;
+      const isOddCol = c % 2 === 1;
+
+      const deltas = isOddCol
+        ? [
+            [-1, 0], [1, 0],
+            [0, -1], [1, -1],
+            [0, 1], [1, 1]
+          ]
+        : [
+            [-1, 0], [1, 0],
+            [-1, -1], [0, -1],
+            [-1, 1], [0, 1]
+          ];
+
+      const neighbors = [];
+      for (const [dr, dc] of deltas) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+          neighbors.push(nr * COLS + nc);
         }
       }
-      state.board = board;
-      state.selectedHexIndex = null;
-      state.cardPhase = 'none';
-      state.questionVisibleToPlayers = false;
-      state.nextQuestionCooldownUntil = 0;
-      state.buzzerMode = 'locked';
-      state.buzzedPlayer = null;
-      state.winner = null;
-      state.winningPath = [];
-      state.lastClaimedIndex = null;
+      return neighbors;
     }
 
-    // =========================================================================
-    // 4. WEB AUDIO RETRO BUZZER & GAME SOUNDS
-    // =========================================================================
-    let audioCtx = null;
-    function playSynth(freq, type = 'triangle', dur = 0.14, delay = 0) {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-        gain.gain.setValueAtTime(0.16, audioCtx.currentTime + delay);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(audioCtx.currentTime + delay);
-        osc.stop(audioCtx.currentTime + delay + dur);
-      } catch (e) {}
-    }
-
-    const sounds = {
-      click: () => playSynth(540, 'triangle', 0.08),
-      buzz: () => { playSynth(190, 'sawtooth', 0.12, 0); playSynth(523.25, 'square', 0.32, 0.07); },
-      award: () => { playSynth(440, 'triangle', 0.12, 0); playSynth(659.25, 'triangle', 0.2, 0.1); },
-      win: () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playSynth(f, 'square', 0.22, i * 0.12))
-    };
-
-    // =========================================================================
-    // 5. BFS WIN CONDITION DETECTION
-    // Red (الأحمر): Left (col 0) <-> Right (col 4)
-    // Blue (الأزرق): Top (row 0) <-> Bottom (row 4)
-    // =========================================================================
-    function getNeighbors(col, row) {
-      const oddCol = col % 2 === 1;
-      const deltas = oddCol
-        ? [[0, -1], [0, 1], [-1, 0], [-1, 1], [1, 0], [1, 1]]
-        : [[0, -1], [0, 1], [-1, -1], [-1, 0], [1, -1], [1, 0]];
-
-      const res = [];
-      for (const [dc, dr] of deltas) {
-        const nc = col + dc;
-        const nr = row + dr;
-        const cell = state.board.find(h => h.col === nc && h.row === nr);
-        if (cell) res.push(cell.index);
-      }
-      return res;
-    }
-
-    function detectVictory(team) {
+    function checkTeamWinPath(team, ownersOverride = null) {
+      const owners = ownersOverride || gameState.tileOwners;
       const visited = new Set();
-      const parent = {};
       const queue = [];
 
-      for (const cell of state.board) {
-        if (cell.owner !== team) continue;
-        const isStart = (team === 'red' && cell.col === 0) || (team === 'blue' && cell.row === 0);
-        if (isStart) {
-          queue.push(cell.index);
-          visited.add(cell.index);
-          parent[cell.index] = null;
-        }
-      }
-
-      while (queue.length > 0) {
-        const cur = queue.shift();
-        const cell = state.board[cur];
-        const isEnd = (team === 'red' && cell.col === 4) || (team === 'blue' && cell.row === 4);
-
-        if (isEnd) {
-          const path = [];
-          let t = cur;
-          while (t !== null) {
-            path.push(t);
-            t = parent[t];
+      if (team === 'red') {
+        for (let r = 0; r < ROWS; r++) {
+          const idx = r * COLS + 0;
+          if (owners[idx] === 'red') {
+            visited.add(idx);
+            queue.push({ idx, path: [idx] });
           }
-          return path;
         }
-
-        for (const n of getNeighbors(cell.col, cell.row)) {
-          if (!visited.has(n) && state.board[n].owner === team) {
-            visited.add(n);
-            parent[n] = cur;
-            queue.push(n);
+        while (queue.length > 0) {
+          const { idx, path } = queue.shift();
+          const c = idx % COLS;
+          if (c === COLS - 1) return path;
+          for (const n of getHexNeighbors(idx)) {
+            if (!visited.has(n) && owners[n] === 'red') {
+              visited.add(n);
+              queue.push({ idx: n, path: [...path, n] });
+            }
+          }
+        }
+      } else if (team === 'blue') {
+        for (let c = 0; c < COLS; c++) {
+          const idx = 0 * COLS + c;
+          if (owners[idx] === 'blue') {
+            visited.add(idx);
+            queue.push({ idx, path: [idx] });
+          }
+        }
+        while (queue.length > 0) {
+          const { idx, path } = queue.shift();
+          const r = Math.floor(idx / COLS);
+          if (r === ROWS - 1) return path;
+          for (const n of getHexNeighbors(idx)) {
+            if (!visited.has(n) && owners[n] === 'blue') {
+              visited.add(n);
+              queue.push({ idx: n, path: [...path, n] });
+            }
           }
         }
       }
       return null;
     }
 
-    // Detect if a team is 1 unclaimed tile away from winning; returns the critical tile(s) + their surrounding neighbors
-    function getMatchPointHighlightMap() {
-      const redRing = new Set();
-      const blueRing = new Set();
-
-      if (state.winner || state.board.length !== 25) {
-        return { redRing, blueRing };
-      }
-
-      for (const cell of state.board) {
-        if (cell.owner !== null) continue;
-
-        // Simulate Red claiming this tile
-        cell.owner = 'red';
-        if (detectVictory('red')) {
-          redRing.add(cell.index);
-          getNeighbors(cell.col, cell.row).forEach(nIdx => redRing.add(nIdx));
+    function getMatchPointTiles(team) {
+      if (gameState.winner) return new Set();
+      const criticalTiles = new Set();
+      for (let i = 0; i < 25; i++) {
+        if (gameState.tileOwners[i] === null) {
+          const simulated = [...gameState.tileOwners];
+          simulated[i] = team;
+          if (checkTeamWinPath(team, simulated)) {
+            criticalTiles.add(i);
+          }
         }
-
-        // Simulate Blue claiming this tile
-        cell.owner = 'blue';
-        if (detectVictory('blue')) {
-          blueRing.add(cell.index);
-          getNeighbors(cell.col, cell.row).forEach(nIdx => blueRing.add(nIdx));
-        }
-
-        cell.owner = null;
       }
-
-      return { redRing, blueRing };
+      return criticalTiles;
     }
 
-    // =========================================================================
-    // 6. START SCREEN ACTIONS ("سوي جيم" & "خش جيم")
-    // =========================================================================
-    window.handleCustomLogoUpload = function(event) {
-      const file = event.target.files[0];
+    function flatHexPoints(cx, cy, radius) {
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI / 180) * (60 * i);
+        const x = cx + radius * Math.cos(angle);
+        const y = cy + radius * Math.sin(angle);
+        pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      }
+      return pts.join(' ');
+    }
+
+    function renderHoneycombBoard() {
+      const svg = document.getElementById('honeycombSvg');
+      if (!svg) return;
+
+      const width = 1920;
+      const height = 1080;
+      const hexRadius = 112;
+      const hexWidth = hexRadius * 2;
+      const hexHeight = Math.sqrt(3) * hexRadius;
+
+      const horizStep = hexRadius * 1.5;
+      const vertStep = hexHeight;
+
+      const gridWidth = (COLS - 1) * horizStep + hexWidth;
+      const gridHeight = (ROWS - 1) * vertStep + hexHeight;
+
+      const startX = (width - gridWidth) / 2 + hexRadius;
+      const startY = (height - gridHeight) / 2 + hexHeight / 2;
+
+      const redMatchPointSet = getMatchPointTiles('red');
+      const blueMatchPointSet = getMatchPointTiles('blue');
+
+      let html = '';
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const index = r * COLS + c;
+          const letter = gameState.boardLetters[index] || ARABIC_LETTERS[index % ARABIC_LETTERS.length];
+          const owner = gameState.tileOwners[index];
+          const isSelected = gameState.selectedHexIndex === index;
+          const isWinningHex = gameState.winningPath.includes(index);
+
+          const cx = startX + c * horizStep;
+          const cy = startY + r * vertStep + (c % 2 === 1 ? vertStep / 2 : 0);
+
+          let fillColor = '#f4f4f6';
+          let textColor = '#0b0b0d';
+          if (owner === 'red') {
+            fillColor = gameState.redTeamColor || '#f03e08';
+            textColor = '#ffffff';
+          } else if (owner === 'blue') {
+            fillColor = gameState.blueTeamColor || '#0ec5f5';
+            textColor = '#ffffff';
+          }
+
+          const isRedMatchPoint = !owner && redMatchPointSet.has(index);
+          const isBlueMatchPoint = !owner && blueMatchPointSet.has(index);
+
+          const canHostClick = gameState.role === 'host' && !gameState.winner;
+          const groupClasses = ['hex-group'];
+          if (canHostClick) groupClasses.push('hex-playable');
+          if (isSelected) groupClasses.push('hex-selected');
+          if (owner) groupClasses.push('hex-claimed');
+          if (isWinningHex) groupClasses.push('hex-win');
+          if (isRedMatchPoint) groupClasses.push('hex-matchpoint-red');
+          if (isBlueMatchPoint) groupClasses.push('hex-matchpoint-blue');
+
+          const clickAttr = canHostClick ? `onclick="onHostSelectHex(${index})"` : '';
+
+          html += `
+            <g class="${groupClasses.join(' ')}" ${clickAttr}>
+              <polygon points="${flatHexPoints(cx, cy, hexRadius - 3)}" fill="${fillColor}" class="hex-tile" />
+              <text
+                x="${cx.toFixed(1)}"
+                y="${(cy + 24).toFixed(1)}"
+                text-anchor="middle"
+                fill="${textColor}"
+                font-family="IBM Plex Sans Arabic, sans-serif"
+                font-weight="700"
+                font-size="68"
+                style="pointer-events:none;"
+              >${letter}</text>
+            </g>
+          `;
+        }
+      }
+
+      svg.innerHTML = html;
+    }
+
+    function renderTeamRosters() {
+      const redContainer = document.getElementById('redSlotsContainer');
+      const blueContainer = document.getElementById('blueSlotsContainer');
+      const redScorePill = document.getElementById('redScorePill');
+      const blueScorePill = document.getElementById('blueScorePill');
+
+      if (redScorePill) redScorePill.textContent = String(gameState.redScore);
+      if (blueScorePill) blueScorePill.textContent = String(gameState.blueScore);
+
+      const buildSlots = (container, players, teamKey) => {
+        if (!container) return;
+        const slotCount = Math.max(3, players.length);
+        let html = '';
+        for (let i = 0; i < slotCount; i++) {
+          const pName = players[i];
+          const isWinnerSlot = pName && gameState.buzzedPlayer === pName && gameState.buzzedTeam === teamKey;
+          if (pName) {
+            html += `
+              <div class="h-9 sm:h-11 rounded-full bg-[#1c1c20] border border-white/15 px-4 flex items-center justify-between ${isWinnerSlot ? 'slot-buzzed-winner' : ''}">
+                <span class="font-bold text-xs sm:text-base text-white truncate">${escapeHtml(pName)}</span>
+                ${isWinnerSlot ? '<span class="text-xs font-extrabold text-amber-300">🔔</span>' : ''}
+              </div>
+            `;
+          } else {
+            html += `<div class="h-9 sm:h-11 rounded-full bg-slotDark"></div>`;
+          }
+        }
+        container.innerHTML = html;
+      };
+
+      buildSlots(redContainer, gameState.redPlayers, 'red');
+      buildSlots(blueContainer, gameState.bluePlayers, 'blue');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getQuestionForLetter(letter) {
+      const matches = qaBank.filter(item => item.letter === letter);
+      if (matches.length > 0) {
+        const cursor = questionCursorByLetter[letter] || 0;
+        const chosen = matches[cursor % matches.length];
+        questionCursorByLetter[letter] = cursor + 1;
+        return { letter: chosen.letter, question: chosen.question, answer: chosen.answer };
+      }
+      return {
+        letter,
+        question: `اذكر كلمة تبدأ بحرف (${letter})؟`,
+        answer: `كلمة تبدأ بحرف ${letter}`
+      };
+    }
+
+    function isNextQuestionCooldownActive() {
+      if (!gameState.questionPublic || !gameState.questionShownAt) return false;
+      return (Date.now() - gameState.questionShownAt) < 30000;
+    }
+
+    setInterval(() => {
+      if (gameState.role === 'host' && gameState.selectedHexIndex !== null && !gameState.questionAnswered) {
+        renderCenterOverlay();
+      }
+    }, 1000);
+
+    function onHostSelectHex(index) {
+      if (gameState.role !== 'host' || gameState.winner) return;
+      const letter = gameState.boardLetters[index];
+      const qa = getQuestionForLetter(letter);
+
+      gameState.selectedHexIndex = index;
+      gameState.activeQuestion = qa;
+      gameState.questionPublic = false;
+      gameState.questionAnswered = false;
+      gameState.questionShownAt = 0;
+      gameState.buzzedPlayer = null;
+      gameState.buzzedTeam = null;
+      gameState.buzzerMode = 'locked';
+
+      renderHoneycombBoard();
+      renderCenterOverlay();
+      renderRightPanel();
+      renderTeamRosters();
+      persistAndSyncState();
+    }
+
+    function handleCenterCardBack() {
+      if (gameState.role !== 'host') return;
+      if (gameState.questionAnswered) {
+        gameState.questionAnswered = false;
+        renderCenterOverlay();
+        persistAndSyncState();
+        return;
+      }
+      gameState.selectedHexIndex = null;
+      gameState.activeQuestion = null;
+      gameState.questionPublic = false;
+      gameState.questionAnswered = false;
+      gameState.questionShownAt = 0;
+      gameState.buzzedPlayer = null;
+      gameState.buzzedTeam = null;
+      gameState.buzzerMode = 'locked';
+
+      renderHoneycombBoard();
+      renderCenterOverlay();
+      renderRightPanel();
+      renderTeamRosters();
+      persistAndSyncState();
+    }
+
+    function cycleNextQuestion() {
+      if (gameState.role !== 'host' || gameState.selectedHexIndex === null) return;
+      if (isNextQuestionCooldownActive()) {
+        showToast('انتظر 30 ثانية بعد عرض السؤال للكل قبل تغيير السؤال');
+        return;
+      }
+      const letter = gameState.boardLetters[gameState.selectedHexIndex];
+      gameState.activeQuestion = getQuestionForLetter(letter);
+      gameState.questionAnswered = false;
+      gameState.buzzedPlayer = null;
+      gameState.buzzedTeam = null;
+
+      renderCenterOverlay();
+      renderRightPanel();
+      renderTeamRosters();
+      persistAndSyncState();
+    }
+
+    function broadcastQuestionToAll() {
+      if (gameState.role !== 'host' || !gameState.activeQuestion) return;
+      gameState.questionPublic = true;
+      gameState.questionAnswered = false;
+      gameState.questionShownAt = Date.now();
+      gameState.buzzerMode = 'all';
+      gameState.buzzedPlayer = null;
+      gameState.buzzedTeam = null;
+
+      renderCenterOverlay();
+      renderRightPanel();
+      renderTeamRosters();
+      showToast('تم عرض السؤال وفتح الأزرار للجميع');
+      persistAndSyncState();
+    }
+
+    function transferTurnToAll() {
+      if (gameState.role !== 'host') return;
+      gameState.questionPublic = true;
+      gameState.buzzerMode = 'all';
+      gameState.buzzedPlayer = null;
+      gameState.buzzedTeam = null;
+
+      renderCenterOverlay();
+      renderRightPanel();
+      renderTeamRosters();
+      showToast('تم التحويل وفتح الجرس للجميع');
+      persistAndSyncState();
+    }
+
+    function openAwardAnswerView() {
+      if (gameState.role !== 'host' || !gameState.activeQuestion) return;
+      gameState.questionAnswered = true;
+      renderCenterOverlay();
+      persistAndSyncState();
+    }
+
+    function setBuzzerMode(mode) {
+      if (gameState.role !== 'host') return;
+      gameState.buzzerMode = mode;
+      if (mode !== 'locked') {
+        gameState.buzzedPlayer = null;
+        gameState.buzzedTeam = null;
+      }
+      renderRightPanel();
+      renderTeamRosters();
+      renderCenterOverlay();
+
+      const labels = {
+        all: 'تم فتح الأزرار للكل',
+        red: `تم فتح الجرس لفريق ${gameState.redTeamName}`,
+        blue: `تم فتح الجرس لفريق ${gameState.blueTeamName}`,
+        locked: 'تم قفل الأزرار'
+      };
+      showToast(labels[mode] || 'تم تحديث الجرس');
+      persistAndSyncState();
+    }
+
+    function pressPlayerBuzzer() {
+      if (gameState.role !== 'player') return;
+      if (gameState.buzzedPlayer) return;
+
+      const myTeam = gameState.playerTeam;
+      const allowed =
+        gameState.buzzerMode === 'all' ||
+        (gameState.buzzerMode === 'red' && myTeam === 'red') ||
+        (gameState.buzzerMode === 'blue' && myTeam === 'blue');
+
+      if (!allowed) {
+        const disc = document.getElementById('playerPhysicalBuzzer');
+        if (disc) {
+          disc.classList.remove('animate-text-pop');
+          void disc.offsetWidth;
+          disc.classList.add('animate-text-pop');
+        }
+        return;
+      }
+
+      gameState.buzzedPlayer = gameState.playerName || 'لاعب';
+      gameState.buzzedTeam = myTeam || 'red';
+      gameState.buzzerMode = 'locked';
+
+      playBuzzerSound();
+      renderRightPanel();
+      renderTeamRosters();
+      renderCenterOverlay();
+      persistAndSyncState();
+    }
+
+    function awardToFastestBuzzerTeam() {
+      if (gameState.role !== 'host' || !gameState.buzzedTeam) return;
+      awardHexToTeam(gameState.buzzedTeam);
+    }
+
+    function awardHexToTeam(team) {
+      if (gameState.role !== 'host' || gameState.selectedHexIndex === null) return;
+      const idx = gameState.selectedHexIndex;
+
+      if (team === 'red' || team === 'blue') {
+        gameState.tileOwners[idx] = team;
+        if (team === 'red') gameState.redScore += 1;
+        if (team === 'blue') gameState.blueScore += 1;
+
+        const winPath = checkTeamWinPath(team);
+        if (winPath) {
+          gameState.winner = team;
+          gameState.winningPath = winPath;
+          launchVictoryCelebration(team);
+        }
+      }
+
+      gameState.selectedHexIndex = null;
+      gameState.activeQuestion = null;
+      gameState.questionPublic = false;
+      gameState.questionAnswered = false;
+      gameState.questionShownAt = 0;
+      gameState.buzzedPlayer = null;
+      gameState.buzzedTeam = null;
+      gameState.buzzerMode = 'locked';
+
+      renderHoneycombBoard();
+      renderTeamRosters();
+      renderCenterOverlay();
+      renderRightPanel();
+      persistAndSyncState();
+    }
+
+    function resetRoundBoard() {
+      if (gameState.role !== 'host') return;
+      gameState.boardLetters = generateBoardLetters();
+      gameState.tileOwners = Array(25).fill(null);
+      gameState.selectedHexIndex = null;
+      gameState.activeQuestion = null;
+      gameState.questionPublic = false;
+      gameState.questionAnswered = false;
+      gameState.questionShownAt = 0;
+      gameState.buzzedPlayer = null;
+      gameState.buzzedTeam = null;
+      gameState.buzzerMode = 'locked';
+      gameState.winner = null;
+      gameState.winningPath = [];
+      document.getElementById('confettiContainer').innerHTML = '';
+
+      renderHoneycombBoard();
+      renderCenterOverlay();
+      renderRightPanel();
+      renderTeamRosters();
+      showToast('بدأت جولة جديدة بلوحة حروف جديدة');
+      persistAndSyncState();
+    }
+
+    function renderCenterOverlay() {
+      const startOverlay = document.getElementById('startScreenOverlay');
+      const qCard = document.getElementById('centerQuestionCard');
+      const vCard = document.getElementById('victoryOverlayCard');
+
+      if (gameState.role === 'lobby') {
+        startOverlay.classList.remove('hidden');
+        qCard.classList.add('hidden');
+        qCard.classList.remove('flex');
+        vCard.classList.add('hidden');
+        vCard.classList.remove('flex');
+        return;
+      }
+
+      startOverlay.classList.add('hidden');
+
+      if (gameState.winner) {
+        qCard.classList.add('hidden');
+        qCard.classList.remove('flex');
+        vCard.classList.remove('hidden');
+        vCard.classList.add('flex');
+
+        const isRed = gameState.winner === 'red';
+        const teamLabel = isRed ? gameState.redTeamName : gameState.blueTeamName;
+        document.getElementById('victoryHeadline').textContent = `فاز ${teamLabel}!`;
+        document.getElementById('victoryHeadline').style.color = isRed ? gameState.redTeamColor : gameState.blueTeamColor;
+        document.getElementById('victorySubline').textContent = isRed
+          ? `أكمل ${teamLabel} المسار الأفقي من اليسار إلى اليمين`
+          : `أكمل ${teamLabel} المسار العمودي من الأعلى إلى الأسفل`;
+
+        const newRoundBtn = document.getElementById('victoryNewRoundBtn');
+        if (gameState.role === 'host') {
+          newRoundBtn.classList.remove('hidden');
+        } else {
+          newRoundBtn.classList.add('hidden');
+        }
+        return;
+      }
+
+      vCard.classList.add('hidden');
+      vCard.classList.remove('flex');
+
+      const hasActiveQuestion = Boolean(gameState.activeQuestion);
+      const showCardToPlayer = gameState.role === 'player' && hasActiveQuestion && gameState.questionPublic;
+      const showCardToHost = gameState.role === 'host' && hasActiveQuestion;
+
+      if (!showCardToHost && !showCardToPlayer) {
+        qCard.classList.add('hidden');
+        qCard.classList.remove('flex');
+        return;
+      }
+
+      qCard.classList.remove('hidden');
+      qCard.classList.add('flex');
+
+      const backBtn = document.getElementById('centerCardBackBtn');
+      const visBadge = document.getElementById('hostVisibilityBadge');
+      const mainText = document.getElementById('centerMainText');
+      const subText = document.getElementById('centerSubText');
+      const privateAnsPill = document.getElementById('hostPrivateAnswerPill');
+      const hostQRow = document.getElementById('hostQuestionButtonsRow');
+      const hostARow = document.getElementById('hostAnswerButtonsRow');
+      const playerSpacer = document.getElementById('playerCenterSpacer');
+
+      mainText.classList.remove('animate-text-pop');
+      void mainText.offsetWidth;
+      mainText.classList.add('animate-text-pop');
+
+      if (gameState.role === 'host') {
+        qCard.classList.remove('pointer-events-none');
+        qCard.classList.add('pointer-events-auto');
+        backBtn.classList.remove('hidden');
+        visBadge.classList.remove('hidden');
+        playerSpacer.classList.add('hidden');
+
+        if (gameState.questionAnswered) {
+          visBadge.textContent = 'كشف الإجابة ومنح النقطة';
+          visBadge.className = 'text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 mr-auto';
+          mainText.textContent = gameState.activeQuestion.answer;
+          subText.textContent = `السؤال: ${gameState.activeQuestion.question}`;
+          privateAnsPill.classList.add('hidden');
+          hostQRow.classList.add('hidden');
+          hostQRow.classList.remove('flex');
+          hostARow.classList.remove('hidden');
+          hostARow.classList.add('grid');
+        } else {
+          if (gameState.questionPublic) {
+            visBadge.textContent = 'معروض للجميع الآن';
+            visBadge.className = 'text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full bg-salemPurple/30 text-purple-200 border border-salemPurple/50 mr-auto';
+          } else {
+            visBadge.textContent = 'معاينة خاصة للحكم';
+            visBadge.className = 'text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full bg-[#212124] text-amber-300 border border-white/10 mr-auto';
+          }
+
+          mainText.textContent = gameState.activeQuestion.question;
+          subText.textContent = `بحرف ${gameState.activeQuestion.letter}`;
+          privateAnsPill.textContent = `الإجابة: ${gameState.activeQuestion.answer}`;
+          privateAnsPill.classList.remove('hidden');
+
+          hostQRow.classList.remove('hidden');
+          hostQRow.classList.add('flex');
+          hostARow.classList.add('hidden');
+          hostARow.classList.remove('grid');
+
+          const toggleBtn = document.getElementById('btnToggleShowToAll');
+          if (gameState.questionPublic) {
+            toggleBtn.classList.add('hidden');
+          } else {
+            toggleBtn.classList.remove('hidden');
+            toggleBtn.textContent = 'عرض السؤال للكل';
+            toggleBtn.className = 'host-pill duo-purple py-3 sm:py-3.5 px-4 text-xs sm:text-base shadow-lg flex-1 min-w-[140px]';
+          }
+
+          const nextQBtn = document.getElementById('btnNextQuestion');
+          const cooldownActive = isNextQuestionCooldownActive();
+          if (cooldownActive) {
+            const secsLeft = Math.max(1, Math.ceil((30000 - (Date.now() - gameState.questionShownAt)) / 1000));
+            nextQBtn.classList.add('hidden');
+            nextQBtn.title = `متاح بعد ${secsLeft} ثانية`;
+          } else {
+            nextQBtn.classList.remove('hidden');
+            nextQBtn.title = 'تغيير السؤال لنفس الحرف';
+          }
+
+          const livePointRow = document.getElementById('hostLivePointRow');
+          const fastestBtn = document.getElementById('btnAwardFastestTeam');
+          if (gameState.questionPublic || gameState.buzzedPlayer) {
+            livePointRow.classList.remove('hidden');
+            livePointRow.classList.add('grid');
+          } else {
+            livePointRow.classList.add('hidden');
+            livePointRow.classList.remove('grid');
+          }
+
+          if (gameState.buzzedPlayer && gameState.buzzedTeam) {
+            const winnerTeamName = gameState.buzzedTeam === 'red' ? gameState.redTeamName : gameState.blueTeamName;
+            fastestBtn.textContent = `نقطة لـ ${winnerTeamName} (${gameState.buzzedPlayer})`;
+            fastestBtn.classList.remove('hidden');
+          } else {
+            fastestBtn.classList.add('hidden');
+          }
+        }
+
+        document.getElementById('btnAwardRedLive').textContent = `للـ ${gameState.redTeamName}`;
+        document.getElementById('btnAwardBlueLive').textContent = `للـ ${gameState.blueTeamName}`;
+        document.getElementById('btnAwardRedAns').textContent = `للـ ${gameState.redTeamName}`;
+        document.getElementById('btnAwardBlueAns').textContent = `للـ ${gameState.blueTeamName}`;
+      } else {
+        qCard.classList.remove('pointer-events-auto');
+        qCard.classList.add('pointer-events-none');
+        backBtn.classList.add('hidden');
+        visBadge.classList.add('hidden');
+        privateAnsPill.classList.add('hidden');
+        hostQRow.classList.add('hidden');
+        hostQRow.classList.remove('flex');
+        hostARow.classList.add('hidden');
+        hostARow.classList.remove('grid');
+        playerSpacer.classList.remove('hidden');
+
+        if (gameState.questionAnswered) {
+          mainText.textContent = gameState.activeQuestion.answer;
+          subText.textContent = `إجابة حرف ${gameState.activeQuestion.letter}`;
+        } else {
+          mainText.textContent = gameState.activeQuestion.question;
+          subText.textContent = `بحرف ${gameState.activeQuestion.letter}`;
+        }
+      }
+    }
+
+    function renderRightPanel() {
+      const hostControls = document.getElementById('hostRightControls');
+      const playerBuzzerArea = document.getElementById('playerRightBuzzerArea');
+      const playerQBox = document.getElementById('playerRightQuestionBox');
+      const playerQText = document.getElementById('playerRightQuestionText');
+      const hostBuzzedBanner = document.getElementById('hostBuzzedBanner');
+      const hostBuzzedName = document.getElementById('hostBuzzedPlayerName');
+      const startFooter = document.getElementById('startRightFooter');
+
+      if (gameState.role === 'lobby') {
+        hostControls.classList.add('hidden');
+        hostControls.classList.remove('flex');
+        playerBuzzerArea.classList.add('hidden');
+        playerBuzzerArea.classList.remove('flex');
+        playerQBox.classList.add('hidden');
+        hostBuzzedBanner.classList.add('hidden');
+        startFooter.classList.remove('hidden');
+        return;
+      }
+
+      startFooter.classList.add('hidden');
+
+      if (gameState.role === 'host') {
+        hostControls.classList.remove('hidden');
+        hostControls.classList.add('flex');
+        playerBuzzerArea.classList.add('hidden');
+        playerBuzzerArea.classList.remove('flex');
+        playerQBox.classList.add('hidden');
+
+        document.getElementById('btnUnlockRed').textContent = `فتح لـ ${gameState.redTeamName}`;
+        document.getElementById('btnUnlockBlue').textContent = `فتح لـ ${gameState.blueTeamName}`;
+
+        if (gameState.buzzedPlayer) {
+          hostBuzzedBanner.classList.remove('hidden');
+          const teamLabel = gameState.buzzedTeam === 'red' ? gameState.redTeamName : gameState.blueTeamName;
+          hostBuzzedName.textContent = `${gameState.buzzedPlayer} (${teamLabel})`;
+          hostBuzzedName.style.color = gameState.buzzedTeam === 'red' ? gameState.redTeamColor : gameState.blueTeamColor;
+        } else {
+          hostBuzzedBanner.classList.add('hidden');
+        }
+      } else {
+        hostControls.classList.add('hidden');
+        hostControls.classList.remove('flex');
+        playerBuzzerArea.classList.remove('hidden');
+        playerBuzzerArea.classList.add('flex');
+        hostBuzzedBanner.classList.add('hidden');
+
+        if (gameState.activeQuestion && gameState.questionPublic) {
+          playerQBox.classList.remove('hidden');
+          playerQText.textContent = gameState.activeQuestion.question;
+        } else {
+          playerQBox.classList.add('hidden');
+        }
+
+        const statusEl = document.getElementById('playerBuzzerStatusText');
+        const discEl = document.getElementById('playerPhysicalBuzzer');
+
+        statusEl.classList.remove('animate-text-pop');
+        void statusEl.offsetWidth;
+        statusEl.classList.add('animate-text-pop');
+
+        discEl.classList.remove('buzzer-unlocked', 'buzzer-locked', 'buzzer-buzzed');
+
+        if (gameState.buzzedPlayer) {
+          if (gameState.buzzedPlayer === gameState.playerName) {
+            statusEl.textContent = 'ضغطت أولاً! 🔔';
+            statusEl.style.color = '#4ade80';
+            discEl.classList.add('buzzer-buzzed');
+          } else {
+            statusEl.textContent = `سبقك ${gameState.buzzedPlayer}`;
+            statusEl.style.color = '#d1d5db';
+            discEl.classList.add('buzzer-locked');
+          }
+          return;
+        }
+
+        const myTeam = gameState.playerTeam;
+        const canBuzz =
+          gameState.buzzerMode === 'all' ||
+          (gameState.buzzerMode === 'red' && myTeam === 'red') ||
+          (gameState.buzzerMode === 'blue' && myTeam === 'blue');
+
+        if (canBuzz) {
+          statusEl.textContent = 'جاوب!';
+          statusEl.style.color = '#ffffff';
+          discEl.classList.add('buzzer-unlocked');
+        } else {
+          statusEl.textContent = 'لا يمكنك';
+          statusEl.style.color = 'rgba(255,255,255,0.85)';
+          discEl.classList.add('buzzer-locked');
+        }
+      }
+    }
+
+    function updateTopUtilityBars() {
+      const hostBar = document.getElementById('hostUtilityBar');
+      const playerBar = document.getElementById('playerUtilityBar');
+
+      if (gameState.role === 'host') {
+        hostBar.classList.remove('hidden');
+        playerBar.classList.add('hidden');
+        document.getElementById('topRoomCode').textContent = gameState.roomCode;
+        if (window.syncFirebaseStatusUI) window.syncFirebaseStatusUI();
+      } else if (gameState.role === 'player') {
+        playerBar.classList.remove('hidden');
+        hostBar.classList.add('hidden');
+        document.getElementById('playerRoomCode').textContent = gameState.roomCode;
+        const tLabel = gameState.playerTeam === 'red' ? gameState.redTeamName : gameState.blueTeamName;
+        const badge = document.getElementById('playerIdentityBadge');
+        badge.textContent = `${gameState.playerName} • ${tLabel}`;
+        badge.style.color = gameState.playerTeam === 'red' ? gameState.redTeamColor : gameState.blueTeamColor;
+      } else {
+        hostBar.classList.add('hidden');
+        playerBar.classList.add('hidden');
+      }
+    }
+
+    async function createGameAsHost() {
+      const code = generateRoomCode();
+      gameState.role = 'host';
+      gameState.roomCode = code;
+      gameState.boardLetters = generateBoardLetters();
+      gameState.tileOwners = Array(25).fill(null);
+      gameState.selectedHexIndex = null;
+      gameState.activeQuestion = null;
+      gameState.questionPublic = false;
+      gameState.questionAnswered = false;
+      gameState.questionShownAt = 0;
+      gameState.buzzerMode = 'locked';
+      gameState.buzzedPlayer = null;
+      gameState.buzzedTeam = null;
+      gameState.redPlayers = [];
+      gameState.bluePlayers = [];
+      gameState.redScore = 0;
+      gameState.blueScore = 0;
+      gameState.winner = null;
+      gameState.winningPath = [];
+
+      applyTeamThemeColors();
+      updateTopUtilityBars();
+      renderHoneycombBoard();
+      renderTeamRosters();
+      renderCenterOverlay();
+      renderRightPanel();
+
+      if (window.connectRoomSync) {
+        await window.connectRoomSync(code, true);
+      }
+      await persistAndSyncState();
+      showToast(`تم إنشاء الغرفة برمز ${code}`);
+    }
+
+    function openJoinPlayerForm() {
+      document.getElementById('startButtonsCard').classList.add('hidden');
+      const form = document.getElementById('joinFormCard');
+      form.classList.remove('hidden');
+      form.classList.add('flex');
+      document.getElementById('joinNameInput').focus();
+    }
+
+    function closeJoinPlayerForm() {
+      document.getElementById('joinFormCard').classList.add('hidden');
+      document.getElementById('joinFormCard').classList.remove('flex');
+      document.getElementById('startButtonsCard').classList.remove('hidden');
+    }
+
+    function setJoinTeamChoice(choice) {
+      gameState.joinTeamChoice = choice;
+      const autoBtn = document.getElementById('teamOptAuto');
+      const redBtn = document.getElementById('teamOptRed');
+      const blueBtn = document.getElementById('teamOptBlue');
+
+      autoBtn.className = choice === 'auto' ? 'duo-3d duo-purple py-2.5 text-sm' : 'duo-3d duo-dark py-2.5 text-sm text-gray-300';
+      redBtn.className = choice === 'red' ? 'duo-3d duo-red py-2.5 text-sm' : 'duo-3d duo-dark py-2.5 text-sm text-gray-300';
+      blueBtn.className = choice === 'blue' ? 'duo-3d duo-blue py-2.5 text-sm' : 'duo-3d duo-dark py-2.5 text-sm text-gray-300';
+      applyTeamThemeColors();
+    }
+
+    async function submitJoinAsPlayer() {
+      const nameInput = document.getElementById('joinNameInput');
+      const codeInput = document.getElementById('joinCodeInput');
+
+      const playerName = (nameInput.value || '').trim() || `لاعب ${Math.floor(10 + Math.random() * 89)}`;
+      const roomCode = (codeInput.value || '').trim().toUpperCase();
+
+      if (!roomCode) {
+        showToast('أدخل رمز الغرفة أولاً');
+        codeInput.focus();
+        return;
+      }
+
+      if (!gameState.boardLetters || gameState.boardLetters.length !== 25) {
+        gameState.boardLetters = generateBoardLetters();
+      }
+
+      let assignedTeam = gameState.joinTeamChoice;
+      if (assignedTeam === 'auto') {
+        assignedTeam = gameState.redPlayers.length <= gameState.bluePlayers.length ? 'red' : 'blue';
+      }
+
+      gameState.role = 'player';
+      gameState.roomCode = roomCode;
+      gameState.playerName = playerName;
+      gameState.playerTeam = assignedTeam;
+
+      if (window.joinCloudRoomIfExists) {
+        const cloudCheck = await window.joinCloudRoomIfExists(roomCode);
+        if (cloudCheck.ok && cloudCheck.data) {
+          window.applyRemoteRoomState(cloudCheck.data);
+        }
+      }
+
+      if (assignedTeam === 'red') {
+        if (!gameState.redPlayers.includes(playerName)) gameState.redPlayers.push(playerName);
+        gameState.bluePlayers = gameState.bluePlayers.filter(n => n !== playerName);
+      } else {
+        if (!gameState.bluePlayers.includes(playerName)) gameState.bluePlayers.push(playerName);
+        gameState.redPlayers = gameState.redPlayers.filter(n => n !== playerName);
+      }
+
+      closeJoinPlayerForm();
+      applyTeamThemeColors();
+      updateTopUtilityBars();
+      renderHoneycombBoard();
+      renderTeamRosters();
+      renderCenterOverlay();
+      renderRightPanel();
+
+      if (window.connectRoomSync) {
+        await window.connectRoomSync(roomCode, false);
+      }
+      await persistAndSyncState();
+      showToast(`أهلاً ${playerName} في الغرفة ${roomCode}`);
+    }
+
+    function returnToStartScreen() {
+      gameState.role = 'lobby';
+      gameState.selectedHexIndex = null;
+      gameState.activeQuestion = null;
+      gameState.questionPublic = false;
+      gameState.questionAnswered = false;
+      gameState.buzzedPlayer = null;
+      gameState.buzzedTeam = null;
+      gameState.buzzerMode = 'locked';
+      gameState.winner = null;
+      gameState.winningPath = [];
+      document.getElementById('confettiContainer').innerHTML = '';
+
+      updateTopUtilityBars();
+      renderHoneycombBoard();
+      renderTeamRosters();
+      renderCenterOverlay();
+      renderRightPanel();
+    }
+
+    function copyInviteLink() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('room', gameState.roomCode);
+      navigator.clipboard?.writeText(url.toString()).catch(() => {});
+      showToast(`تم نسخ رابط الغرفة ${gameState.roomCode}`);
+    }
+
+    function handleCustomLogoUpload(event) {
+      const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -1458,1046 +2242,318 @@
         img.src = e.target.result;
         img.classList.remove('hidden');
         svg.classList.add('hidden');
-        showToast('تم تحديث الشعار بنجاح!');
+        showToast('تم تحديث شعار حروف سالم');
       };
       reader.readAsDataURL(file);
-    };
-
-    window.createGameAsHost = async function() {
-      sounds.click();
-      state.roomCode = generateRoomCode();
-      state.screenMode = 'game';
-      state.players = [];
-      state.scores = { red: 0, blue: 0 };
-      buildFreshBoard();
-
-      localRole = 'host'; // Host is strictly a Non-Playing Referee
-      localPlayerId = null;
-
-      subscribeRoom(state.roomCode);
-      await syncState();
-      renderApp();
-      showToast(`تم إنشاء الغرفة ${state.roomCode} — شارك الرابط مع اللاعبين!`);
-    };
-
-    window.openJoinPlayerForm = function() {
-      sounds.click();
-      document.getElementById('startButtonsCard').classList.add('hidden');
-      const form = document.getElementById('joinFormCard');
-      form.classList.remove('hidden');
-      form.classList.add('flex');
-    };
-
-    window.closeJoinPlayerForm = function() {
-      sounds.click();
-      document.getElementById('joinFormCard').classList.add('hidden');
-      document.getElementById('joinFormCard').classList.remove('flex');
-      document.getElementById('startButtonsCard').classList.remove('hidden');
-    };
-
-    window.setJoinTeamChoice = function(choice) {
-      joinTeamChoice = choice;
-      sounds.click();
-      document.getElementById('teamOptAuto').className = choice === 'auto'
-        ? 'duo-3d duo-purple py-2.5 text-sm'
-        : 'duo-3d duo-dark py-2.5 text-sm text-gray-300';
-      document.getElementById('teamOptRed').className = choice === 'red'
-        ? 'duo-3d duo-red py-2.5 text-sm'
-        : 'duo-3d duo-dark py-2.5 text-sm text-teamRed';
-      document.getElementById('teamOptBlue').className = choice === 'blue'
-        ? 'duo-3d duo-blue py-2.5 text-sm'
-        : 'duo-3d duo-dark py-2.5 text-sm text-teamBlue';
-    };
-
-    window.submitJoinAsPlayer = async function() {
-      const nameVal = document.getElementById('joinNameInput').value.trim();
-      const codeVal = document.getElementById('joinCodeInput').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-
-      if (!codeVal) {
-        showToast('الرجاء إدخال رمز الغرفة!');
-        return;
-      }
-
-      // Attempt to load room from Cloud Firestore or localStorage
-      let loaded = false;
-      if (isCloudReady && db && firebaseUser) {
-        try {
-          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'salem_rooms', codeVal);
-          const snap = await getDoc(ref);
-          if (snap.exists()) {
-            state = snap.data();
-            loaded = true;
-          }
-        } catch (e) {}
-      }
-      if (!loaded) {
-        try {
-          const saved = localStorage.getItem('salem_room_' + codeVal);
-          if (saved) {
-            state = JSON.parse(saved);
-            loaded = true;
-          }
-        } catch (e) {}
-      }
-
-      if (!loaded) {
-        state.roomCode = codeVal;
-        if (state.board.length !== 25) buildFreshBoard();
-      }
-
-      state.screenMode = 'game';
-      const playerName = nameVal || `لاعب ${state.players.length + 1}`;
-
-      const redCount = state.players.filter(p => p.team === 'red').length;
-      const blueCount = state.players.filter(p => p.team === 'blue').length;
-
-      let assignedTeam = joinTeamChoice;
-      if (assignedTeam === 'auto') {
-        assignedTeam = redCount <= blueCount ? 'red' : 'blue';
-      }
-
-      const newPlayer = {
-        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        name: playerName,
-        team: assignedTeam
-      };
-
-      state.players.push(newPlayer);
-      localRole = 'player';
-      localPlayerId = newPlayer.id;
-
-      const cfg = getTeamConfig();
-      sounds.click();
-      subscribeRoom(codeVal);
-      await syncState();
-      renderApp();
-      showToast(`أهلاً ${playerName}! انضممت إلى فريق ${assignedTeam === 'red' ? cfg.redName : cfg.blueName}`);
-    };
-
-    window.returnToStartScreen = function() {
-      sounds.click();
-      localRole = null;
-      localPlayerId = null;
-      state.screenMode = 'start';
-      renderApp();
-    };
-
-    // =========================================================================
-    // 7. HOST REFEREE CONTROLS (qhost.png, ahost.png, right panel pills)
-    // =========================================================================
-    window.handleTileClick = async function(index) {
-      if (localRole !== 'host') return;
-      if (state.winner) return;
-      const cell = state.board[index];
-      if (!cell || cell.owner) return;
-
-      sounds.click();
-      state.selectedHexIndex = index;
-      state.cardPhase = 'question';
-      state.questionVisibleToPlayers = false; // Starts private for Host preview!
-      state.nextQuestionCooldownUntil = 0;
-      state.buzzedPlayer = null;
-      await syncState();
-      renderApp();
-    };
-    window.onHexClicked = window.handleTileClick;
-
-    window.handleCenterCardBack = async function() {
-      if (localRole !== 'host') return;
-      sounds.click();
-      if (state.cardPhase === 'answer') {
-        state.cardPhase = 'question';
-      } else {
-        state.selectedHexIndex = null;
-        state.cardPhase = 'none';
-        state.questionVisibleToPlayers = false;
-        state.nextQuestionCooldownUntil = 0;
-        state.buzzedPlayer = null;
-      }
-      await syncState();
-      renderApp();
-    };
-
-    // "سؤال آخر"
-    window.cycleNextQuestion = async function() {
-      if (localRole !== 'host' || state.selectedHexIndex === null) return;
-      if (Date.now() < (state.nextQuestionCooldownUntil || 0)) {
-        showToast('زر سؤال آخر مخفي لمدة 30 ثانية بعد عرض السؤال للكل');
-        return;
-      }
-      const cell = state.board[state.selectedHexIndex];
-      const list = TRIVIA_BANK[cell.letter] || [];
-      if (list.length > 1) {
-        cell.qIdx = (cell.qIdx + 1) % list.length;
-        sounds.click();
-        triggerTextPopAnimation();
-        await syncState();
-        renderApp();
-      } else {
-        showToast('لا يوجد سؤال بديل لهذا الحرف حالياً');
-      }
-    };
-
-    // "عرض السؤال للكل" -> Shows question to all players, opens buzzers for everybody, hides "عرض السؤال للكل", and hides "سؤال آخر" for 30s
-    window.broadcastQuestionToAll = async function() {
-      if (localRole !== 'host' || state.selectedHexIndex === null) return;
-      sounds.click();
-      state.questionVisibleToPlayers = true;
-      state.buzzedPlayer = null;
-      state.buzzerMode = 'all';
-      state.nextQuestionCooldownUntil = Date.now() + 30000;
-      await syncState();
-      renderApp();
-      showToast('تم عرض السؤال للكل وفتح الأزرار لجميع اللاعبين!');
-    };
-
-    // "تحويل" -> Transfers turn by unlocking ALL players' buzzers so anyone can buzz in
-    window.transferTurnToAll = async function() {
-      if (localRole !== 'host' || state.selectedHexIndex === null) return;
-      sounds.click();
-      state.buzzedPlayer = null;
-      state.buzzerMode = 'all';
-      await syncState();
-      renderApp();
-      showToast('تم التحويل وفتح الأزرار لجميع اللاعبين!');
-    };
-
-    window.setBuzzerMode = async function(mode) {
-      if (localRole !== 'host') return;
-      sounds.click();
-      state.buzzerMode = mode;
-      if (mode !== 'locked') {
-        state.buzzedPlayer = null;
-      }
-      await syncState();
-      renderApp();
-    };
-
-    window.resetRoundBoard = async function() {
-      if (localRole !== 'host') return;
-      sounds.click();
-      buildFreshBoard();
-      await syncState();
-      renderApp();
-      showToast('تم بدء جولة جديدة!');
-    };
-
-    window.hostSwapPlayerTeam = async function(playerId) {
-      if (localRole !== 'host') return;
-      const p = state.players.find(item => item.id === playerId);
-      if (!p) return;
-      p.team = p.team === 'red' ? 'blue' : 'red';
-      sounds.click();
-      await syncState();
-      renderApp();
-    };
-
-    // "إعطاء نقطة" / "إظهار الإجابة" -> Switches center card to Answer Reveal ("الأجابة: ...") with "للأحمر", "للأزرق", "صفر"
-    window.openAwardAnswerView = async function() {
-      if (localRole !== 'host' || state.selectedHexIndex === null) return;
-      sounds.click();
-      state.cardPhase = 'answer';
-      state.questionVisibleToPlayers = true;
-      state.buzzerMode = 'locked';
-      triggerTextPopAnimation();
-      await syncState();
-      renderApp();
-    };
-
-    // Direct 1-click award to the team of whoever buzzed first
-    window.awardToFastestBuzzerTeam = async function() {
-      if (localRole !== 'host' || state.selectedHexIndex === null || !state.buzzedPlayer) return;
-      const targetTeam = state.buzzedPlayer.team === 'blue' ? 'blue' : 'red';
-      await awardHexToTeam(targetTeam);
-    };
-
-    // "للأحمر" / "للأزرق" / "صفر" -> Awards hex or leaves it unclaimed ("صفر"), then closes overlay
-    window.awardHexToTeam = async function(team) {
-      if (localRole !== 'host' || state.selectedHexIndex === null) return;
-      const claimedIdx = state.selectedHexIndex;
-      const cell = state.board[claimedIdx];
-
-      if (team === 'red' || team === 'blue') {
-        cell.owner = team;
-        state.lastClaimedIndex = claimedIdx;
-
-        const winPath = detectVictory(team);
-        if (winPath) {
-          state.winner = team;
-          state.winningPath = winPath;
-          state.scores[team] += 1;
-          sounds.win();
-          launchVictoryConfetti(team);
-        } else {
-          sounds.award();
-        }
-      } else {
-        // "صفر" (Zero points / No team gets the hex)
-        sounds.click();
-        showToast('لم تُحتسب النقطة لأي فريق (صفر)');
-      }
-
-      state.selectedHexIndex = null;
-      state.cardPhase = 'none';
-      state.questionVisibleToPlayers = false;
-      state.nextQuestionCooldownUntil = 0;
-      state.buzzerMode = 'locked';
-      state.buzzedPlayer = null;
-      await syncState();
-      renderApp();
-    };
-
-    // =========================================================================
-    // 8. PLAYER 3D PHYSICAL BUZZER ACTION
-    // =========================================================================
-    window.pressPlayerBuzzer = async function() {
-      if (localRole !== 'player') return;
-      const me = state.players.find(p => p.id === localPlayerId);
-      if (!me) return;
-
-      const canBuzz = !state.buzzedPlayer && (
-        state.buzzerMode === 'all' ||
-        (state.buzzerMode === 'red' && me.team === 'red') ||
-        (state.buzzerMode === 'blue' && me.team === 'blue')
-      );
-
-      if (!canBuzz) return;
-
-      sounds.buzz();
-      state.buzzedPlayer = { id: me.id, name: me.name, team: me.team };
-      state.buzzerMode = 'locked';
-      await syncState();
-      renderApp();
-    };
-
-    // Allow Spacebar to press buzzer on desktop
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' && localRole === 'player' && document.activeElement.tagName !== 'INPUT') {
-        e.preventDefault();
-        pressPlayerBuzzer();
-      }
-    });
-
-    // =========================================================================
-    // 9. CUSTOM Q&A EDITOR & INVITE SHARING
-    // =========================================================================
-    window.openCustomQaModal = function() {
-      if (localRole !== 'host') return;
-      const cfg = getTeamConfig();
-      document.getElementById('settingTeamRedName').value = cfg.redName;
-      document.getElementById('settingTeamRedColor').value = cfg.redColor.toUpperCase();
-      document.getElementById('settingTeamBlueName').value = cfg.blueName;
-      document.getElementById('settingTeamBlueColor').value = cfg.blueColor.toUpperCase();
-
-      const redHsv = hexToHsv(cfg.redColor);
-      if (redHsv) pickerHSV.red = redHsv;
-      const blueHsv = hexToHsv(cfg.blueColor);
-      if (blueHsv) pickerHSV.blue = blueHsv;
-
-      initTeamColorPickers();
-      updatePickerUI('red', false);
-      updatePickerUI('blue', false);
-
-      const sel = document.getElementById('qaLetterSelect');
-      sel.innerHTML = BOARD_LETTERS.map(l => `<option value="${l}">حرف ${l}</option>`).join('');
-      if (state.selectedHexIndex !== null) {
-        sel.value = state.board[state.selectedHexIndex].letter;
-      }
-      loadQaForSelectedLetter();
-      document.getElementById('customQaModal').classList.remove('hidden');
-    };
-
-    window.saveTeamSettings = async function() {
-      if (localRole !== 'host') return;
-      const rName = document.getElementById('settingTeamRedName').value.trim() || 'الأحمر';
-      const rColor = hsvToHex(pickerHSV.red.h, pickerHSV.red.s, pickerHSV.red.v);
-      const bName = document.getElementById('settingTeamBlueName').value.trim() || 'الأزرق';
-      const bColor = hsvToHex(pickerHSV.blue.h, pickerHSV.blue.s, pickerHSV.blue.v);
-
-      state.teamConfig = {
-        redName: rName,
-        redColor: rColor,
-        blueName: bName,
-        blueColor: bColor
-      };
-      sounds.click();
-      await syncState();
-      renderApp();
-      showToast('تم حفظ ومزامنة أسماء وألوان الفرق!');
-    };
-
-    window.saveTeamSettings = async function() {
-      if (localRole !== 'host') return;
-      const rName = document.getElementById('settingTeamRedName').value.trim() || 'الأحمر';
-      const rColor = document.getElementById('settingTeamRedColor').value || '#f03e08';
-      const bName = document.getElementById('settingTeamBlueName').value.trim() || 'الأزرق';
-      const bColor = document.getElementById('settingTeamBlueColor').value || '#0ec5f5';
-
-      state.teamConfig = {
-        redName: rName,
-        redColor: rColor,
-        blueName: bName,
-        blueColor: bColor
-      };
-      sounds.click();
-      await syncState();
-      renderApp();
-      showToast('تم تحديث أسماء وألوان الفرق!');
-    };
-
-    window.loadQaForSelectedLetter = function() {
-      const l = document.getElementById('qaLetterSelect').value;
-      const item = (TRIVIA_BANK[l] || [])[0];
-      document.getElementById('qaQuestionInput').value = item ? item.q : '';
-      document.getElementById('qaAnswerInput').value = item ? item.a : '';
-    };
-
-    window.saveCustomQa = async function() {
-      const l = document.getElementById('qaLetterSelect').value;
-      const q = document.getElementById('qaQuestionInput').value.trim();
-      const a = document.getElementById('qaAnswerInput').value.trim();
-      if (!q || !a) return;
-      TRIVIA_BANK[l].unshift({ q, a });
-      state.board.forEach(c => { if (c.letter === l) c.qIdx = 0; });
-      closeCustomQaModal();
-      await syncState();
-      renderApp();
-      showToast(`تم حفظ السؤال المخصص لحرف (${l})`);
-    };
-
-    window.closeCustomQaModal = function() {
-      document.getElementById('customQaModal').classList.add('hidden');
-    };
-
-    // Copy invite link (?room=CODE) to clipboard
-    window.copyInviteLink = function() {
-      const url = new URL(window.location.href);
-      url.searchParams.set('room', state.roomCode);
-      const text = url.toString();
-      const tempInput = document.createElement('input');
-      tempInput.value = text;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand('copy');
-        showToast(`تم نسخ رابط الدعوة للغرفة (${state.roomCode})`);
-      } catch (e) {
-        showToast(`رمز الغرفة: ${state.roomCode}`);
-      }
-      document.body.removeChild(tempInput);
-    };
-
-    // Normalize Arabic Alef variants so Excel sheets using ا / أ / إ / آ match seamlessly
-    function normalizeArabicLetter(raw) {
-      if (!raw) return '';
-      const ch = String(raw).trim().charAt(0);
-      if (['ا', 'أ', 'إ', 'آ'].includes(ch)) return 'أ';
-      return ch;
     }
 
-    // Parse uploaded Excel (.xlsx / .xls / .csv) file and replace/append questions
-    window.handleExcelUpload = function(event) {
-      const file = event.target.files[0];
+    function openCustomQaModal() {
+      if (gameState.role !== 'host') return;
+      document.getElementById('customRedNameInput').value = gameState.redTeamName;
+      document.getElementById('customBlueNameInput').value = gameState.blueTeamName;
+      syncHsvPickersFromGameState();
+
+      const fbInput = document.getElementById('firebaseConfigInput');
+      if (fbInput && window.getFirebaseConfigText) {
+        fbInput.value = window.getFirebaseConfigText();
+      }
+      if (window.syncFirebaseStatusUI) {
+        window.syncFirebaseStatusUI();
+      }
+
+      document.getElementById('customQaTextarea').value = qaBank
+        .map(item => `${item.letter} | ${item.question} | ${item.answer}`)
+        .join('\n');
+      document.getElementById('qaCountBadge').textContent = `${qaBank.length} سؤال`;
+      document.getElementById('customQaModal').classList.remove('hidden');
+    }
+
+    function closeCustomQaModal() {
+      document.getElementById('customQaModal').classList.add('hidden');
+    }
+
+    function handleExcelUpload(event) {
+      const file = event.target.files?.[0];
       if (!file) return;
+
       const reader = new FileReader();
-      reader.onload = async (e) => {
+      reader.onload = (e) => {
         try {
-          if (typeof XLSX === 'undefined') {
-            showToast('مكتبة قراءة الإكسل قيد التحميل، حاول مرة أخرى');
-            return;
-          }
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
           const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
 
-          const importedByLetter = {};
-          let importedCount = 0;
+          const parsed = [];
+          for (const row of rows) {
+            const letter = String(row['الحرف'] || row['حرف'] || row['Letter'] || row['letter'] || '').trim();
+            const question = String(row['السؤال'] || row['سؤال'] || row['Question'] || row['question'] || '').trim();
+            const answer = String(row['الإجابة'] || row['الاجابة'] || row['إجابة'] || row['Answer'] || row['answer'] || '').trim();
 
-          rows.forEach((row, idx) => {
-            if (!Array.isArray(row) || row.length < 3) return;
-            const col0 = String(row[0] || '').trim();
-            const col1 = String(row[1] || '').trim();
-            const col2 = String(row[2] || '').trim();
-
-            // Skip header row if present
-            if (idx === 0 && (col0.includes('الحرف') || col0.toLowerCase().includes('letter'))) return;
-
-            const letter = normalizeArabicLetter(col0);
-            if (TRIVIA_BANK[letter] && col1 && col2) {
-              if (!importedByLetter[letter]) importedByLetter[letter] = [];
-              importedByLetter[letter].push({ q: col1, a: col2 });
-              importedCount++;
+            if (letter && question) {
+              parsed.push({
+                letter: letter.slice(0, 2),
+                question,
+                answer: answer || '—'
+              });
             }
-          });
+          }
 
-          if (importedCount === 0) {
-            showToast('لم يتم العثور على أسئلة صالحة! تأكد من الأعمدة: الحرف | السؤال | الإجابة');
+          if (parsed.length === 0) {
+            showToast('لم يتم العثور على أعمدة صالحة في ملف الإكسل');
             return;
           }
 
-          Object.keys(importedByLetter).forEach((letter) => {
-            TRIVIA_BANK[letter] = importedByLetter[letter];
-          });
-
-          state.board.forEach(c => { c.qIdx = 0; });
-          loadQaForSelectedLetter();
-          await syncState();
-          renderApp();
-          closeCustomQaModal();
-          showToast(`تم استيراد ${importedCount} سؤال من ملف Excel بنجاح!`);
+          qaBank = parsed;
+          questionCursorByLetter = {};
+          document.getElementById('customQaTextarea').value = qaBank
+            .map(item => `${item.letter} | ${item.question} | ${item.answer}`)
+            .join('\n');
+          document.getElementById('qaCountBadge').textContent = `${qaBank.length} سؤال`;
+          showToast(`تم استيراد ${qaBank.length} سؤال من ملف الإكسل بنجاح`);
         } catch (err) {
-          console.error('Excel parse error:', err);
-          showToast('حدث خطأ أثناء قراءة ملف Excel');
-        } finally {
-          event.target.value = '';
+          console.error(err);
+          showToast('تعذر قراءة ملف الإكسل، تأكد من صيغة الملف');
         }
       };
       reader.readAsArrayBuffer(file);
-    };
-
-    // Download a ready-to-edit Excel sample template with all 25 letters
-    window.downloadSampleExcelTemplate = function() {
-      if (typeof XLSX === 'undefined') return;
-      const aoa = [['الحرف', 'السؤال', 'الإجابة']];
-      BOARD_LETTERS.forEach((letter) => {
-        const sample = (TRIVIA_BANK[letter] || [])[0] || { q: `سؤال بحرف ${letter}`, a: letter };
-        aoa.push([letter, sample.q, sample.a]);
-      });
-      const ws = XLSX.utils.aoa_to_sheet(aoa);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'أسئلة حروف سالم');
-      XLSX.writeFile(wb, 'نموذج_أسئلة_حروف_سالم.xlsx');
-    };
-
-    function showToast(msg) {
-      const el = document.getElementById('toastBanner');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
-    function triggerTextPopAnimation() {
-      const block = document.getElementById('centerTextBlock');
-      if (!block) return;
-      block.classList.remove('animate-text-pop');
-      void block.offsetWidth;
-      block.classList.add('animate-text-pop');
+    function saveCustomQaBank() {
+      const redName = (document.getElementById('customRedNameInput').value || '').trim();
+      const blueName = (document.getElementById('customBlueNameInput').value || '').trim();
+      gameState.redTeamName = redName || 'الأحمر';
+      gameState.blueTeamName = blueName || 'الأزرق';
+
+      renderSingleHsvPicker('red');
+      renderSingleHsvPicker('blue');
+      applyTeamThemeColors();
+
+      const raw = document.getElementById('customQaTextarea').value || '';
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+
+      for (const line of lines) {
+        const parts = line.split('|').map(p => p.trim());
+        if (parts.length >= 2 && parts[0] && parts[1]) {
+          parsed.push({
+            letter: parts[0].slice(0, 2),
+            question: parts[1],
+            answer: parts[2] || '—'
+          });
+        }
+      }
+
+      if (parsed.length > 0) {
+        qaBank = parsed;
+        questionCursorByLetter = {};
+      }
+
+      if (gameState.role === 'host' && gameState.selectedHexIndex !== null && gameState.activeQuestion) {
+        const currentLetter = gameState.boardLetters[gameState.selectedHexIndex];
+        const matching = qaBank.find(q => q.letter === currentLetter);
+        if (matching) {
+          gameState.activeQuestion = { ...matching };
+        }
+      }
+
+      closeCustomQaModal();
+      updateTopUtilityBars();
+      renderHoneycombBoard();
+      renderTeamRosters();
+      renderCenterOverlay();
+      renderRightPanel();
+      persistAndSyncState();
+      showToast('تم حفظ إعدادات الفرق والأسئلة');
     }
 
-    function launchVictoryConfetti(team) {
+    function resetDefaultQaBank() {
+      qaBank = JSON.parse(JSON.stringify(DEFAULT_QA_BANK));
+      questionCursorByLetter = {};
+      gameState.redTeamName = 'الأحمر';
+      gameState.blueTeamName = 'الأزرق';
+      gameState.redTeamColor = '#f03e08';
+      gameState.blueTeamColor = '#0ec5f5';
+      document.getElementById('customRedNameInput').value = gameState.redTeamName;
+      document.getElementById('customBlueNameInput').value = gameState.blueTeamName;
+      syncHsvPickersFromGameState();
+      applyTeamThemeColors();
+
+      document.getElementById('customQaTextarea').value = qaBank
+        .map(item => `${item.letter} | ${item.question} | ${item.answer}`)
+        .join('\n');
+      document.getElementById('qaCountBadge').textContent = `${qaBank.length} سؤال`;
+      renderHoneycombBoard();
+      renderTeamRosters();
+      persistAndSyncState();
+      showToast('تمت استعادة الأسئلة والألوان الافتراضية');
+    }
+
+    function playBuzzerSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.22, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.29);
+      } catch (_) {}
+    }
+
+    function launchVictoryCelebration(team) {
       const container = document.getElementById('confettiContainer');
       if (!container) return;
       container.innerHTML = '';
       const colors = team === 'red'
-        ? ['#f03e08', '#ff7b54', '#facc15', '#ffffff']
-        : ['#0ec5f5', '#7dd3fc', '#facc15', '#ffffff'];
+        ? [gameState.redTeamColor, '#facc15', '#ffffff', '#ff7847']
+        : [gameState.blueTeamColor, '#facc15', '#ffffff', '#67e8f9'];
 
       for (let i = 0; i < 65; i++) {
         const piece = document.createElement('div');
         const size = 8 + Math.random() * 10;
-        piece.style.position = 'absolute';
+        piece.style.position = 'fixed';
+        piece.style.top = '-20px';
+        piece.style.left = `${Math.random() * 100}vw`;
         piece.style.width = `${size}px`;
         piece.style.height = `${size * 0.6}px`;
         piece.style.backgroundColor = colors[i % colors.length];
-        piece.style.left = `${Math.random() * 100}vw`;
-        piece.style.top = `-20px`;
-        piece.style.borderRadius = '3px';
+        piece.style.borderRadius = '2px';
         piece.style.opacity = '0.95';
-        const duration = 1800 + Math.random() * 1700;
+        const duration = 1800 + Math.random() * 1800;
         const drift = (Math.random() - 0.5) * 260;
         piece.animate([
           { transform: 'translate3d(0, 0, 0) rotate(0deg)', opacity: 1 },
-          { transform: `translate3d(${drift}px, 105vh, 0) rotate(${360 + Math.random() * 540}deg)`, opacity: 0.2 }
-        ], { duration, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)', fill: 'forwards' });
+          { transform: `translate3d(${drift}px, 105vh, 0) rotate(${360 + Math.random() * 720}deg)`, opacity: 0.85 }
+        ], {
+          duration,
+          easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)',
+          fill: 'forwards'
+        });
         container.appendChild(piece);
       }
-      setTimeout(() => { container.innerHTML = ''; }, 3800);
     }
 
-    // =========================================================================
-    // 10. COMPACT SQUISHED WIDE FLAT-TOP HONEYCOMB SVG RENDERER
-    // Renders selected/hovered hexagons LAST in SVG DOM order so golden outline sits on top!
-    // =========================================================================
-    function renderHoneycomb() {
-      const svg = document.getElementById('honeycombSvg');
-      svg.innerHTML = '';
-      const cfg = getTeamConfig();
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2600);
+    }
 
-      // Squished wide flat-top hexagon radii (wider horizontally, shorter vertically)
-      const rx = 104;
-      const ry = 76;
-      const dx = 1.5 * rx;
-      const dy = Math.sqrt(3) * ry;
-      const centerX = 960;
-      const centerY = 540;
-      const isStartScreen = (localRole === null || state.screenMode === 'start');
-      const { redRing, blueRing } = isStartScreen
-        ? { redRing: new Set(), blueRing: new Set() }
-        : getMatchPointHighlightMap();
+    function storageKeyForRoom(code) {
+      return `huroof_salem_room_${(code || 'DEFAULT').toUpperCase()}`;
+    }
 
-      function hexPoints(cx, cy) {
-        const pts = [];
-        for (let i = 0; i < 6; i++) {
-          const rad = (Math.PI / 180) * (60 * i);
-          pts.push(`${(cx + rx * Math.cos(rad)).toFixed(1)},${(cy + ry * Math.sin(rad)).toFixed(1)}`);
-        }
-        return pts.join(' ');
-      }
+    async function persistAndSyncState() {
+      if (!gameState.roomCode || gameState.role === 'lobby') return;
+      try {
+        const snapshot = {
+          roomCode: gameState.roomCode,
+          boardLetters: gameState.boardLetters,
+          tileOwners: gameState.tileOwners,
+          selectedHexIndex: gameState.selectedHexIndex,
+          activeQuestion: gameState.activeQuestion,
+          questionPublic: gameState.questionPublic,
+          questionAnswered: gameState.questionAnswered,
+          questionShownAt: gameState.questionShownAt,
+          buzzerMode: gameState.buzzerMode,
+          buzzedPlayer: gameState.buzzedPlayer,
+          buzzedTeam: gameState.buzzedTeam,
+          redPlayers: gameState.redPlayers,
+          bluePlayers: gameState.bluePlayers,
+          redScore: gameState.redScore,
+          blueScore: gameState.blueScore,
+          redTeamName: gameState.redTeamName,
+          blueTeamName: gameState.blueTeamName,
+          redTeamColor: gameState.redTeamColor,
+          blueTeamColor: gameState.blueTeamColor,
+          winner: gameState.winner,
+          winningPath: gameState.winningPath
+        };
+        localStorage.setItem(storageKeyForRoom(gameState.roomCode), JSON.stringify(snapshot));
+      } catch (_) {}
 
-      // Draw outer surrounding honeycomb tiles (-7..+7 cols, -4..+4 rows)
-      for (let gCol = -7; gCol <= 7; gCol++) {
-        const isOddCol = Math.abs(gCol) % 2 === 1;
-        for (let gRow = -4; gRow <= 4; gRow++) {
-          const cx = centerX + gCol * dx;
-          const cy = centerY + (gRow + (isOddCol ? 0.5 : 0)) * dy;
-
-          // Center 5x5 playable region: gCol in [-2..+2], gRow in [-2..+2]
-          const isCenter25 = (gCol >= -2 && gCol <= 2 && gRow >= -2 && gRow <= 2);
-          if (isCenter25) continue;
-
-          let fill = '#232326'; // Start screen outer dark charcoal
-          if (!isStartScreen) {
-            // Full-width top & bottom horizontal border rows use Team 2 color
-            // Left & right side border columns use Team 1 color
-            const isTopOrBottomRow = (!isOddCol && (gRow <= -3 || gRow >= 3)) ||
-                                     (isOddCol && (gRow <= -3 || gRow >= 2));
-            fill = isTopOrBottomRow ? cfg.blueColor : cfg.redColor;
-          }
-
-          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-          poly.setAttribute('points', hexPoints(cx, cy));
-          poly.setAttribute('fill', fill);
-          poly.setAttribute('class', 'hex-tile');
-          svg.appendChild(poly);
-        }
-      }
-
-      // Draw the 25 playable center hexagons, deferring the selected hexagon so it renders ON TOP of all neighbors
-      let selectedGroupEl = null;
-
-      state.board.forEach((cell) => {
-        const gCol = cell.col - 2; // -2..+2
-        const gRow = cell.row - 2; // -2..+2
-        const isOddCol = Math.abs(gCol) % 2 === 1;
-
-        const cx = centerX + gCol * dx;
-        const cy = centerY + (gRow + (isOddCol ? 0.5 : 0)) * dy;
-
-        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        const isSelected = !isStartScreen && state.selectedHexIndex === cell.index;
-        const isWin = !isStartScreen && state.winningPath.includes(cell.index);
-        const isJustClaimed = !isStartScreen && state.lastClaimedIndex === cell.index && cell.owner;
-        const isRedMatchPoint = !isStartScreen && redRing.has(cell.index);
-        const isBlueMatchPoint = !isStartScreen && blueRing.has(cell.index);
-
-        g.setAttribute(
-          'class',
-          `hex-group ${!isStartScreen && localRole === 'host' && !cell.owner ? 'hex-playable' : ''} ${isSelected ? 'hex-selected' : ''} ${isWin ? 'hex-win' : ''} ${isJustClaimed ? 'hex-claimed' : ''} ${isRedMatchPoint ? 'hex-matchpoint-red' : ''} ${isBlueMatchPoint ? 'hex-matchpoint-blue' : ''}`
-        );
-        if (!isStartScreen && localRole === 'host' && !cell.owner) {
-          g.style.pointerEvents = 'all';
-          g.addEventListener('pointerdown', (e) => {
-            e.stopPropagation();
-            handleTileClick(cell.index);
-          });
-        }
-        // Bring hovered playable hexagon to top of SVG layer without moving the currently selected hexagon underneath it
-        g.addEventListener('pointerenter', () => {
-          if (g.parentNode && !isSelected) {
-            if (selectedGroupEl && selectedGroupEl.parentNode === g.parentNode) {
-              g.parentNode.insertBefore(g, selectedGroupEl);
-            } else {
-              g.parentNode.appendChild(g);
-            }
-          }
-        });
-
-        let fill = '#ffffff';
-        let textColor = '#0b0b0d';
-
-        if (isStartScreen) {
-          fill = '#424246'; // Start screen inner slate-grey hexes (start.png)
-        } else if (cell.owner === 'red') {
-          fill = cfg.redColor;
-          textColor = '#ffffff';
-        } else if (cell.owner === 'blue') {
-          fill = cfg.blueColor;
-          textColor = '#ffffff';
-        }
-
-        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-        poly.setAttribute('points', hexPoints(cx, cy));
-        poly.setAttribute('fill', fill);
-        poly.setAttribute('class', 'hex-tile');
-        g.appendChild(poly);
-
-        if (!isStartScreen) {
-          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          text.setAttribute('x', cx);
-          text.setAttribute('y', cy + 19);
-          text.setAttribute('text-anchor', 'middle');
-          text.setAttribute('fill', textColor);
-          text.setAttribute('font-family', 'IBM Plex Sans Arabic, sans-serif');
-          text.setAttribute('font-weight', '700');
-          text.setAttribute('font-size', '54');
-          text.textContent = cell.letter;
-          g.appendChild(text);
-        }
-
-        if (isSelected) {
-          selectedGroupEl = g;
-        } else {
-          svg.appendChild(g);
-        }
-      });
-
-      // Append selected hexagon LAST so its golden outline and shadow always render above all neighbors
-      if (selectedGroupEl) {
-        svg.appendChild(selectedGroupEl);
+      if (window.pushRoomStateToCloud) {
+        await window.pushRoomStateToCloud(gameState);
       }
     }
 
-    // =========================================================================
-    // 11. MAIN UI RENDERER (Synchronizes all 3 panels + center overlays)
-    // =========================================================================
-    function renderApp() {
-      applyTeamThemeVariables();
-      renderHoneycomb();
-      const cfg = getTeamConfig();
+    window.applyRemoteRoomState = function (remote) {
+      if (!remote) return;
+      if (Array.isArray(remote.boardLetters) && remote.boardLetters.length === 25) {
+        gameState.boardLetters = remote.boardLetters;
+      }
+      if (Array.isArray(remote.tileOwners) && remote.tileOwners.length === 25) {
+        gameState.tileOwners = remote.tileOwners;
+      }
+      gameState.selectedHexIndex = remote.selectedHexIndex ?? null;
+      gameState.activeQuestion = remote.activeQuestion ?? null;
+      gameState.questionPublic = Boolean(remote.questionPublic);
+      gameState.questionAnswered = Boolean(remote.questionAnswered);
+      gameState.buzzerMode = remote.buzzerMode || 'locked';
+      gameState.buzzedPlayer = remote.buzzedPlayer ?? null;
+      gameState.buzzedTeam = remote.buzzedTeam ?? null;
 
-      const isStart = (localRole === null || state.screenMode === 'start');
-
-      // Sync customized team names across all UI labels & buttons
-      document.getElementById('leftRedTeamTitle').textContent = cfg.redName;
-      document.getElementById('leftBlueTeamTitle').textContent = cfg.blueName;
-      document.getElementById('btnUnlockRed').textContent = `فتح لـ${cfg.redName}`;
-      document.getElementById('btnUnlockBlue').textContent = `فتح لـ${cfg.blueName}`;
-      document.getElementById('btnAwardRedLive').textContent = `لـ${cfg.redName}`;
-      document.getElementById('btnAwardBlueLive').textContent = `لـ${cfg.blueName}`;
-      document.getElementById('btnAwardRedAns').textContent = `لـ${cfg.redName}`;
-      document.getElementById('btnAwardBlueAns').textContent = `لـ${cfg.blueName}`;
-      document.getElementById('teamOptRed').textContent = cfg.redName;
-      document.getElementById('teamOptBlue').textContent = cfg.blueName;
-
-      // Top Utility Bars
-      const hostBar = document.getElementById('hostUtilityBar');
-      const playerBar = document.getElementById('playerUtilityBar');
-      hostBar.classList.toggle('hidden', isStart || localRole !== 'host');
-      playerBar.classList.toggle('hidden', isStart || localRole !== 'player');
-
-      if (localRole === 'host') {
-        document.getElementById('topRoomCode').textContent = state.roomCode;
-      } else if (localRole === 'player') {
-        const me = state.players.find(p => p.id === localPlayerId);
-        document.getElementById('playerRoomCode').textContent = state.roomCode;
-        const badge = document.getElementById('playerIdentityBadge');
-        if (me) {
-          badge.textContent = `${me.name} (${me.team === 'red' ? cfg.redName : cfg.blueName})`;
-          badge.style.color = me.team === 'red' ? cfg.redColor : cfg.blueColor;
+      if (Array.isArray(remote.redPlayers)) {
+        gameState.redPlayers = remote.redPlayers;
+      }
+      if (Array.isArray(remote.bluePlayers)) {
+        gameState.bluePlayers = remote.bluePlayers;
+      }
+      if (gameState.role === 'player' && gameState.playerName && gameState.playerTeam) {
+        if (gameState.playerTeam === 'red' && !gameState.redPlayers.includes(gameState.playerName)) {
+          gameState.redPlayers.push(gameState.playerName);
+        } else if (gameState.playerTeam === 'blue' && !gameState.bluePlayers.includes(gameState.playerName)) {
+          gameState.bluePlayers.push(gameState.playerName);
         }
       }
 
-      // Left Panel: Red & Blue Team Player Pill Slots (3 slots each, Host excluded)
-      document.getElementById('redScorePill').textContent = state.scores.red;
-      document.getElementById('blueScorePill').textContent = state.scores.blue;
+      gameState.redScore = Number(remote.redScore || 0);
+      gameState.blueScore = Number(remote.blueScore || 0);
+      if (remote.redTeamName) gameState.redTeamName = remote.redTeamName;
+      if (remote.blueTeamName) gameState.blueTeamName = remote.blueTeamName;
+      if (remote.redTeamColor) gameState.redTeamColor = remote.redTeamColor;
+      if (remote.blueTeamColor) gameState.blueTeamColor = remote.blueTeamColor;
+      gameState.winner = remote.winner ?? null;
+      gameState.winningPath = Array.isArray(remote.winningPath) ? remote.winningPath : [];
 
-      const redPlayers = state.players.filter(p => p.team === 'red');
-      const bluePlayers = state.players.filter(p => p.team === 'blue');
+      applyTeamThemeColors();
+      updateTopUtilityBars();
+      renderHoneycombBoard();
+      renderTeamRosters();
+      renderCenterOverlay();
+      renderRightPanel();
+    };
 
-      renderTeamSlots('redSlotsContainer', redPlayers, 'red', isStart);
-      renderTeamSlots('blueSlotsContainer', bluePlayers, 'blue', isStart);
-
-      // Center Overlays
-      const startOverlay = document.getElementById('startScreenOverlay');
-      const centerCard = document.getElementById('centerQuestionCard');
-      const victoryCard = document.getElementById('victoryOverlayCard');
-
-      startOverlay.classList.toggle('hidden', !isStart);
-      startOverlay.classList.toggle('flex', isStart);
-      startOverlay.classList.toggle('pointer-events-auto', isStart);
-      startOverlay.classList.toggle('pointer-events-none', !isStart);
-
-      const hideCenterCard = () => {
-        centerCard.classList.add('hidden', 'pointer-events-none');
-        centerCard.classList.remove('flex', 'pointer-events-auto');
-      };
-      const showCenterCard = () => {
-        centerCard.classList.remove('hidden', 'pointer-events-none');
-        centerCard.classList.add('flex', 'pointer-events-auto');
-      };
-      const hideVictoryCard = () => {
-        victoryCard.classList.add('hidden', 'pointer-events-none');
-        victoryCard.classList.remove('flex', 'pointer-events-auto');
-      };
-      const showVictoryCard = () => {
-        victoryCard.classList.remove('hidden', 'pointer-events-none');
-        victoryCard.classList.add('flex', 'pointer-events-auto');
-      };
-
-      if (isStart) {
-        hideCenterCard();
-        hideVictoryCard();
-      } else if (state.winner) {
-        hideCenterCard();
-        showVictoryCard();
-
-        const isRedWin = state.winner === 'red';
-        document.getElementById('victoryHeadline').textContent = `فاز فريق ${isRedWin ? cfg.redName : cfg.blueName}!`;
-        document.getElementById('victoryHeadline').className = 'font-display font-black text-4xl sm:text-5xl';
-        document.getElementById('victoryHeadline').style.color = isRedWin ? cfg.redColor : cfg.blueColor;
-        document.getElementById('victorySubline').textContent = isRedWin
-          ? 'تم توصيل مسار متواصل من اليمين إلى اليسار'
-          : 'تم توصيل مسار متواصل من الأعلى إلى الأسفل';
-        document.getElementById('victoryNewRoundBtn').classList.toggle('hidden', localRole !== 'host');
-      } else if (state.selectedHexIndex !== null && state.cardPhase !== 'none') {
-        // Players only see the center question/answer card if Host enabled "عرض السؤال للكل" or revealed the answer
-        const shouldShowCard = (localRole === 'host') || state.questionVisibleToPlayers || (state.cardPhase === 'answer');
-
-        if (!shouldShowCard) {
-          hideCenterCard();
-          hideVictoryCard();
-        } else {
-          hideVictoryCard();
-          showCenterCard();
-
-          const cell = state.board[state.selectedHexIndex];
-          const bank = TRIVIA_BANK[cell.letter] || [{ q: `سؤال بحرف ${cell.letter}`, a: cell.letter }];
-          const item = bank[cell.qIdx % bank.length];
-
-          const backBtn = document.getElementById('centerCardBackBtn');
-          const visBadge = document.getElementById('hostVisibilityBadge');
-          const privateAnsPill = document.getElementById('hostPrivateAnswerPill');
-          const hostQBtns = document.getElementById('hostQuestionButtonsRow');
-          const hostABtns = document.getElementById('hostAnswerButtonsRow');
-          const playerSpacer = document.getElementById('playerCenterSpacer');
-          const toggleShowBtn = document.getElementById('btnToggleShowToAll');
-          const nextQBtn = document.getElementById('btnNextQuestion');
-          const livePointRow = document.getElementById('hostLivePointRow');
-          const revealAnsBtn = document.getElementById('btnRevealAnswerInline');
-          const fastestAwardBtn = document.getElementById('btnAwardFastestTeam');
-
-          backBtn.classList.toggle('hidden', localRole !== 'host');
-
-          if (state.cardPhase === 'question') {
-            document.getElementById('centerMainText').textContent = item.q;
-            document.getElementById('centerSubText').textContent = `بحرف ${cell.letter}`;
-            document.getElementById('centerSubText').classList.remove('hidden');
-
-            if (localRole === 'host') {
-              // Host sees BOTH the question AND the answer simultaneously!
-              privateAnsPill.textContent = `الإجابة: ${item.a}`;
-              privateAnsPill.classList.remove('hidden');
-
-              // Hide "سؤال آخر" for 30 seconds after "عرض السؤال للكل" is clicked
-              const cooldownRemaining = Math.max(0, Math.ceil(((state.nextQuestionCooldownUntil || 0) - Date.now()) / 1000));
-              nextQBtn.classList.toggle('hidden', cooldownRemaining > 0);
-
-              visBadge.classList.remove('hidden');
-              const hasBuzzerWinner = Boolean(state.buzzedPlayer && state.buzzedPlayer.team);
-              const showImmediatePointActions = Boolean(state.questionVisibleToPlayers || hasBuzzerWinner);
-
-              if (state.questionVisibleToPlayers) {
-                visBadge.textContent = hasBuzzerWinner
-                  ? `ضغط الجرس أولاً: ${state.buzzedPlayer.name} (${state.buzzedPlayer.team === 'red' ? cfg.redName : cfg.blueName})`
-                  : 'معروض الآن لجميع اللاعبين • الأزرار مفتوحة للكل';
-                visBadge.className = 'text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/40';
-                // Disappear "عرض السؤال للكل" once shown to everyone
-                toggleShowBtn.classList.add('hidden');
-              } else {
-                visBadge.textContent = hasBuzzerWinner
-                  ? `ضغط الجرس أولاً: ${state.buzzedPlayer.name} (${state.buzzedPlayer.team === 'red' ? cfg.redName : cfg.blueName})`
-                  : 'معاينة خاصة للحكم (مخفي عن اللاعبين)';
-                visBadge.className = 'text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full bg-[#212124] text-amber-300 border border-white/10';
-                toggleShowBtn.textContent = 'عرض السؤال للكل';
-                toggleShowBtn.className = 'host-pill duo-purple py-3 sm:py-3.5 px-4 text-xs sm:text-base shadow-lg flex-1 min-w-[140px]';
-                toggleShowBtn.classList.remove('hidden');
-              }
-
-              // Show immediate point-award buttons ("للأحمر", "للأزرق", "صفر") as soon as question is shown to all or someone buzzes first, while keeping "إعطاء نقطة" always available for Host
-              livePointRow.classList.toggle('hidden', !showImmediatePointActions);
-              livePointRow.classList.toggle('grid', showImmediatePointActions);
-              revealAnsBtn.classList.remove('hidden');
-
-              // Prominent 1-click button for the fastest buzzer's team
-              if (hasBuzzerWinner) {
-                const isRed = state.buzzedPlayer.team === 'red';
-                fastestAwardBtn.textContent = `نقطة لفريق ${state.buzzedPlayer.name} (${isRed ? cfg.redName : cfg.blueName})`;
-                fastestAwardBtn.className = `host-pill ${isRed ? 'duo-red' : 'duo-blue'} py-3 px-4 text-sm sm:text-lg w-full`;
-                fastestAwardBtn.classList.remove('hidden');
-              } else {
-                fastestAwardBtn.classList.add('hidden');
-              }
-
-              hostQBtns.classList.remove('hidden');
-              hostQBtns.classList.add('flex');
-              hostABtns.classList.add('hidden');
-              hostABtns.classList.remove('grid');
-              playerSpacer.classList.add('hidden');
-            } else {
-              privateAnsPill.classList.add('hidden');
-              visBadge.classList.add('hidden');
-              livePointRow.classList.add('hidden');
-              livePointRow.classList.remove('grid');
-              revealAnsBtn.classList.add('hidden');
-              fastestAwardBtn.classList.add('hidden');
-              hostQBtns.classList.add('hidden');
-              hostQBtns.classList.remove('flex');
-              hostABtns.classList.add('hidden');
-              playerSpacer.classList.remove('hidden');
-            }
-          } else if (state.cardPhase === 'answer') {
-            document.getElementById('centerMainText').textContent = `الأجابة: ${item.a}`;
-            document.getElementById('centerSubText').classList.add('hidden');
-            privateAnsPill.classList.add('hidden');
-            visBadge.classList.add('hidden');
-
-            if (localRole === 'host') {
-              hostQBtns.classList.add('hidden');
-              hostQBtns.classList.remove('flex');
-              hostABtns.classList.remove('hidden');
-              hostABtns.classList.add('grid');
-              playerSpacer.classList.add('hidden');
-            } else {
-              hostQBtns.classList.add('hidden');
-              hostABtns.classList.add('hidden');
-              playerSpacer.classList.remove('hidden');
-            }
-          }
-        }
-      } else {
-        hideCenterCard();
-        hideVictoryCard();
+    window.addEventListener('storage', (e) => {
+      if (!gameState.roomCode || gameState.role === 'lobby') return;
+      if (e.key === storageKeyForRoom(gameState.roomCode) && e.newValue) {
+        try {
+          window.applyRemoteRoomState(JSON.parse(e.newValue));
+        } catch (_) {}
       }
+    });
 
-      // Right Panel: Host Controls vs Player 3D Physical Buzzer
-      const hostRight = document.getElementById('hostRightControls');
-      const playerRightBuzzer = document.getElementById('playerRightBuzzerArea');
-      const playerRightQBox = document.getElementById('playerRightQuestionBox');
-      const hostBuzzedBanner = document.getElementById('hostBuzzedBanner');
-      const startFooter = document.getElementById('startRightFooter');
-
-      if (isStart) {
-        hostRight.classList.add('hidden');
-        hostRight.classList.remove('flex');
-        playerRightBuzzer.classList.add('hidden');
-        playerRightBuzzer.classList.remove('flex');
-        playerRightQBox.classList.add('hidden');
-        hostBuzzedBanner.classList.add('hidden');
-        startFooter.classList.remove('hidden');
-      } else if (localRole === 'host') {
-        startFooter.classList.add('hidden');
-        playerRightBuzzer.classList.add('hidden');
-        playerRightQBox.classList.add('hidden');
-        hostRight.classList.remove('hidden');
-        hostRight.classList.add('flex');
-
-        // Highlight active buzzer permission mode
-        document.getElementById('btnUnlockAll').style.outline = state.buzzerMode === 'all' ? '3px solid #f5a60a' : 'none';
-        document.getElementById('btnUnlockRed').style.outline = state.buzzerMode === 'red' ? '3px solid #ffffff' : 'none';
-        document.getElementById('btnUnlockBlue').style.outline = state.buzzerMode === 'blue' ? '3px solid #ffffff' : 'none';
-        document.getElementById('btnLockAll').style.outline = state.buzzerMode === 'locked' ? '3px solid #ffffff' : 'none';
-
-        if (state.buzzedPlayer) {
-          hostBuzzedBanner.classList.remove('hidden');
-          const bName = document.getElementById('hostBuzzedPlayerName');
-          bName.textContent = `${state.buzzedPlayer.name} (${state.buzzedPlayer.team === 'red' ? cfg.redName : cfg.blueName})`;
-          bName.className = 'font-display font-black text-lg sm:text-xl block mt-0.5';
-          bName.style.color = state.buzzedPlayer.team === 'red' ? cfg.redColor : cfg.blueColor;
-        } else {
-          hostBuzzedBanner.classList.add('hidden');
-        }
-      } else {
-        // Player View (normal.png, nonormal.png, qnormal.png, anormal.png)
-        startFooter.classList.add('hidden');
-        hostRight.classList.add('hidden');
-        hostBuzzedBanner.classList.add('hidden');
-        playerRightBuzzer.classList.remove('hidden');
-        playerRightBuzzer.classList.add('flex');
-
-        // Show current question inside right panel ONLY when Host clicked "عرض السؤال للكل"
-        if (state.selectedHexIndex !== null && state.cardPhase !== 'none' && (state.questionVisibleToPlayers || state.cardPhase === 'answer')) {
-          const cell = state.board[state.selectedHexIndex];
-          const bank = TRIVIA_BANK[cell.letter] || [{ q: `سؤال بحرف ${cell.letter}`, a: cell.letter }];
-          const item = bank[cell.qIdx % bank.length];
-          playerRightQBox.classList.remove('hidden');
-          document.getElementById('playerRightQuestionText').textContent = item.q;
-        } else {
-          playerRightQBox.classList.add('hidden');
-        }
-
-        const me = state.players.find(p => p.id === localPlayerId);
-        const disc = document.getElementById('playerPhysicalBuzzer');
-        const statusTxt = document.getElementById('playerBuzzerStatusText');
-
-        const canBuzz = me && !state.buzzedPlayer && (
-          state.buzzerMode === 'all' ||
-          (state.buzzerMode === 'red' && me.team === 'red') ||
-          (state.buzzerMode === 'blue' && me.team === 'blue')
-        );
-
-        if (state.buzzedPlayer) {
-          disc.dataset.locked = 'true';
-          disc.className = 'buzzer-disc buzzer-buzzed';
-          statusTxt.textContent = state.buzzedPlayer.id === localPlayerId
-            ? 'أنت ضغطت الجرس! جاوب!'
-            : `ضغط الجرس: ${state.buzzedPlayer.name}`;
-        } else if (canBuzz) {
-          disc.dataset.locked = 'false';
-          disc.className = 'buzzer-disc buzzer-unlocked';
-          statusTxt.textContent = 'جاوب!';
-        } else {
-          disc.dataset.locked = 'true';
-          disc.className = 'buzzer-disc buzzer-locked';
-          statusTxt.textContent = 'لا يمكنك';
-        }
-      }
-    }
-
-    function renderTeamSlots(containerId, teamPlayers, teamColor, isStart) {
-      const container = document.getElementById(containerId);
-      const slotsCount = Math.max(3, teamPlayers.length);
-      let html = '';
-
-      for (let i = 0; i < slotsCount; i++) {
-        const player = teamPlayers[i];
-        if (!player || isStart) {
-          html += `<div class="h-9 sm:h-11 rounded-full bg-slotDark"></div>`;
-        } else {
-          const isMe = player.id === localPlayerId;
-          const isBuzzedWinner = state.buzzedPlayer && state.buzzedPlayer.id === player.id;
-          const borderHighlight = isMe ? (teamColor === 'red' ? 'border border-teamRed' : 'border border-teamBlue') : '';
-          const winnerClass = isBuzzedWinner ? 'slot-buzzed-winner text-amber-300' : 'text-white';
-          const clickAttr = localRole === 'host' ? `onclick="hostSwapPlayerTeam('${player.id}')" title="اضغط لتبديل الفريق"` : '';
-          const cursorClass = localRole === 'host' ? 'cursor-pointer hover:brightness-125' : '';
-          html += `
-            <div ${clickAttr} class="h-9 sm:h-11 rounded-full bg-slotDark ${borderHighlight} ${winnerClass} ${cursorClass} transition-all px-4 flex items-center justify-center font-extrabold text-sm sm:text-base truncate">
-              ${escapeHtml(player.name)}
-            </div>
-          `;
-        }
-      }
-      container.innerHTML = html;
-    }
-
-    function escapeHtml(s) {
-      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
-    // Boot application & check invite URL (?room=CODE)
     window.addEventListener('load', async () => {
-      await initFirebase();
-      buildFreshBoard();
-      renderApp();
-
-      // Re-render smoothly once per second so the 30s "سؤال آخر" cooldown automatically reappears
-      setInterval(() => {
-        if (localRole === 'host' && state.nextQuestionCooldownUntil && Date.now() >= state.nextQuestionCooldownUntil) {
-          state.nextQuestionCooldownUntil = 0;
-          renderApp();
-        }
-      }, 1000);
+      gameState.boardLetters = generateBoardLetters();
+      applyTeamThemeColors();
+      initHsvColorPickers();
+      renderHoneycombBoard();
+      renderTeamRosters();
+      renderCenterOverlay();
+      renderRightPanel();
 
       const params = new URLSearchParams(window.location.search);
       const roomParam = params.get('room');
@@ -2505,7 +2561,7 @@
         const clean = roomParam.trim().toUpperCase();
         document.getElementById('joinCodeInput').value = clean;
         openJoinPlayerForm();
-        showToast(`رمز الغرفة (${clean}) جاهز — اكتب اسمك وادخل!`);
+        showToast(`جاهز - اكتب اسمك وادخل الغرفة (${clean})!`);
       }
     });
   </script>
