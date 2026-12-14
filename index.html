@@ -135,7 +135,7 @@
     @keyframes letterCenterOutPop {
       0% {
         opacity: 0;
-        transform: scale(0.35);
+        transform: scale(0.3);
       }
       70% {
         opacity: 1;
@@ -148,8 +148,7 @@
     }
 
     .hex-board-intro {
-      opacity: 0;
-      animation: letterCenterOutPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      animation: letterCenterOutPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
       animation-delay: var(--intro-delay, 0ms);
     }
 
@@ -252,20 +251,19 @@
 
     /* Side Panels Slide-In / Slide-Out Transitions */
     .side-panel-transition {
-      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
       will-change: transform, opacity;
     }
 
-    /* In RTL layout: rightControlPanel sits on the visual right edge, leftRosterPanel sits on the visual left edge */
     .side-panel-right-hidden {
-      transform: translateX(calc(100% + 48px));
-      opacity: 0;
+      transform: translateX(calc(100% + 60px)) !important;
+      opacity: 0 !important;
       pointer-events: none !important;
     }
 
     .side-panel-left-hidden {
-      transform: translateX(calc(-100% - 48px));
-      opacity: 0;
+      transform: translateX(calc(-100% - 60px)) !important;
+      opacity: 0 !important;
       pointer-events: none !important;
     }
 
@@ -1097,7 +1095,7 @@
       onValue
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
-    const TRIVIA_BANK = {
+    const DEFAULT_TRIVIA_BANK = {
       "أ": [
         { q: "ما هي أكبر قارة في العالم من حيث المساحة؟", a: "آسيا" },
         { q: "ما هو أسرع حيوان بري في العالم؟", a: "الفهد (أو الأسد ملك الغابة)" },
@@ -1201,7 +1199,14 @@
       ]
     };
 
-    const BOARD_LETTERS = Object.keys(TRIVIA_BANK);
+    const BOARD_LETTERS = Object.keys(DEFAULT_TRIVIA_BANK);
+
+    function getTriviaForLetter(letter) {
+      const customList = state.customTrivia && Array.isArray(state.customTrivia[letter]) && state.customTrivia[letter].length > 0
+        ? state.customTrivia[letter]
+        : null;
+      return customList || DEFAULT_TRIVIA_BANK[letter] || [{ q: `سؤال بحرف ${letter}`, a: letter }];
+    }
 
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('huroof_salem_sync_v1') : null;
 
@@ -1222,6 +1227,8 @@
     let isCloudReady = true;
     let unsubscribeRoom = null;
     let boardIntroSeq = 0;
+    let lastRenderedBoardKey = '';
+    let lastStartState = null;
 
     async function initFirebase() {}
 
@@ -1292,6 +1299,7 @@
         blueName: 'الأزرق',
         blueColor: '#0ec5f5'
       },
+      customTrivia: {},
       scores: { red: 0, blue: 0 },
       players: [],
       board: [],
@@ -1312,6 +1320,7 @@
         roomCode: state.roomCode,
         screenMode: 'start',
         teamConfig: { redName: 'الأحمر', redColor: '#f03e08', blueName: 'الأزرق', blueColor: '#0ec5f5' },
+        customTrivia: {},
         scores: { red: 0, blue: 0 },
         players: [],
         board: [],
@@ -1327,6 +1336,7 @@
       };
       const normalized = { ...defaults, ...incoming };
       normalized.teamConfig = { ...defaults.teamConfig, ...(incoming.teamConfig || {}) };
+      normalized.customTrivia = incoming.customTrivia && typeof incoming.customTrivia === 'object' ? incoming.customTrivia : {};
       normalized.scores = { ...defaults.scores, ...(incoming.scores || {}) };
       normalized.players = Array.isArray(incoming.players) ? incoming.players : [];
       normalized.winningPath = Array.isArray(incoming.winningPath) ? incoming.winningPath : [];
@@ -1454,7 +1464,7 @@
         if (teamKey === 'red') state.teamConfig.redColor = hex;
         else state.teamConfig.blueColor = hex;
         applyTeamThemeVariables();
-        renderHoneycomb();
+        renderHoneycomb(true);
         const titleEl = document.getElementById(teamKey === 'red' ? 'leftRedTeamTitle' : 'leftBlueTeamTitle');
         if (titleEl) titleEl.style.color = hex;
       }
@@ -1833,7 +1843,7 @@
         return;
       }
       const cell = state.board[state.selectedHexIndex];
-      const list = TRIVIA_BANK[cell.letter] || [];
+      const list = getTriviaForLetter(cell.letter);
       if (list.length > 1) {
         cell.qIdx = (cell.qIdx + 1) % list.length;
         sounds.click();
@@ -2089,7 +2099,7 @@
 
     window.loadQaForSelectedLetter = function() {
       const l = document.getElementById('qaLetterSelect').value;
-      const item = (TRIVIA_BANK[l] || [])[0];
+      const item = getTriviaForLetter(l)[0];
       document.getElementById('qaQuestionInput').value = item ? item.q : '';
       document.getElementById('qaAnswerInput').value = item ? item.a : '';
     };
@@ -2099,12 +2109,17 @@
       const q = document.getElementById('qaQuestionInput').value.trim();
       const a = document.getElementById('qaAnswerInput').value.trim();
       if (!q || !a) return;
-      TRIVIA_BANK[l].unshift({ q, a });
+      if (!state.customTrivia || typeof state.customTrivia !== 'object') state.customTrivia = {};
+      const existing = Array.isArray(state.customTrivia[l])
+        ? [...state.customTrivia[l]]
+        : [...(DEFAULT_TRIVIA_BANK[l] || [])];
+      existing.unshift({ q, a });
+      state.customTrivia[l] = existing;
       state.board.forEach(c => { if (c.letter === l) c.qIdx = 0; });
       closeCustomQaModal();
       await syncState();
       renderApp();
-      showToast(`تم حفظ السؤال المخصص لحرف (${l})`);
+      showToast(`تم حفظ ومزامنة السؤال المخصص لحرف (${l})`);
     };
 
     window.closeCustomQaModal = function() {
@@ -2162,7 +2177,7 @@
             if (idx === 0 && (col0.includes('الحرف') || col0.toLowerCase().includes('letter'))) return;
 
             const letter = normalizeArabicLetter(col0);
-            if (TRIVIA_BANK[letter] && col1 && col2) {
+            if (DEFAULT_TRIVIA_BANK[letter] && col1 && col2) {
               if (!importedByLetter[letter]) importedByLetter[letter] = [];
               importedByLetter[letter].push({ q: col1, a: col2 });
               importedCount++;
@@ -2174,8 +2189,9 @@
             return;
           }
 
+          if (!state.customTrivia || typeof state.customTrivia !== 'object') state.customTrivia = {};
           Object.keys(importedByLetter).forEach((letter) => {
-            TRIVIA_BANK[letter] = importedByLetter[letter];
+            state.customTrivia[letter] = importedByLetter[letter];
           });
 
           state.board.forEach(c => { c.qIdx = 0; });
@@ -2183,7 +2199,7 @@
           await syncState();
           renderApp();
           closeCustomQaModal();
-          showToast(`تم استيراد ${importedCount} سؤال من ملف Excel بنجاح!`);
+          showToast(`تم استيراد ومزامنة ${importedCount} سؤال من ملف Excel بنجاح!`);
         } catch (err) {
           console.error('Excel parse error:', err);
           showToast('حدث خطأ أثناء قراءة ملف Excel');
@@ -2198,7 +2214,7 @@
       if (typeof XLSX === 'undefined') return;
       const aoa = [['الحرف', 'السؤال', 'الإجابة']];
       BOARD_LETTERS.forEach((letter) => {
-        const sample = (TRIVIA_BANK[letter] || [])[0] || { q: `سؤال بحرف ${letter}`, a: letter };
+        const sample = getTriviaForLetter(letter)[0] || { q: `سؤال بحرف ${letter}`, a: letter };
         aoa.push([letter, sample.q, sample.a]);
       });
       const ws = XLSX.utils.aoa_to_sheet(aoa);
@@ -2280,21 +2296,38 @@
     // =========================================================================
     // 10. COMPACT SQUISHED WIDE FLAT-TOP HONEYCOMB SVG RENDERER
     // =========================================================================
-    function renderHoneycomb() {
+    function renderHoneycomb(forceRebuild = false) {
       const svg = document.getElementById('honeycombSvg');
       const isStartScreen = (localRole === null || state.screenMode === 'start');
       if (isStartScreen && svg.dataset.mode === 'start' && svg.childElementCount > 0) {
         return;
       }
 
+      const cfg = getTeamConfig();
+      const boardKey = JSON.stringify({
+        roomCode: state.roomCode,
+        role: localRole,
+        selected: state.selectedHexIndex,
+        winner: state.winner,
+        winPath: state.winningPath,
+        claimed: state.lastClaimedIndex,
+        redColor: cfg.redColor,
+        blueColor: cfg.blueColor,
+        cells: state.board.map(c => `${c.letter}:${c.owner || ''}:${c.qIdx || 0}`)
+      });
+
       const playBoardIntro = !isStartScreen && Number(svg.dataset.introSeq || 0) !== boardIntroSeq;
+      if (!forceRebuild && !playBoardIntro && svg.dataset.mode === 'game' && lastRenderedBoardKey === boardKey && svg.childElementCount > 0) {
+        return;
+      }
+
       if (playBoardIntro) {
         svg.dataset.introSeq = String(boardIntroSeq);
       }
+      lastRenderedBoardKey = boardKey;
 
       svg.dataset.mode = isStartScreen ? 'start' : 'game';
       svg.innerHTML = '';
-      const cfg = getTeamConfig();
 
       const rx = 104;
       const ry = 76;
@@ -2482,16 +2515,29 @@
       // Slide side menus out when in start menu, slide in from outside to inside when entering/creating a game
       const leftPanel = document.getElementById('leftRosterPanel');
       const rightPanel = document.getElementById('rightControlPanel');
+      const startChanged = lastStartState !== isStart;
+      lastStartState = isStart;
+
       if (isStart) {
-        leftPanel.classList.add('side-panel-left-hidden');
         leftPanel.classList.remove('side-panel-visible');
-        rightPanel.classList.add('side-panel-right-hidden');
+        leftPanel.classList.add('side-panel-left-hidden');
         rightPanel.classList.remove('side-panel-visible');
+        rightPanel.classList.add('side-panel-right-hidden');
       } else {
-        leftPanel.classList.remove('side-panel-left-hidden');
-        leftPanel.classList.add('side-panel-visible');
-        rightPanel.classList.remove('side-panel-right-hidden');
-        rightPanel.classList.add('side-panel-visible');
+        if (startChanged) {
+          leftPanel.classList.remove('side-panel-visible');
+          leftPanel.classList.add('side-panel-left-hidden');
+          rightPanel.classList.remove('side-panel-visible');
+          rightPanel.classList.add('side-panel-right-hidden');
+          void leftPanel.offsetWidth;
+          void rightPanel.offsetWidth;
+        }
+        requestAnimationFrame(() => {
+          leftPanel.classList.remove('side-panel-left-hidden');
+          leftPanel.classList.add('side-panel-visible');
+          rightPanel.classList.remove('side-panel-right-hidden');
+          rightPanel.classList.add('side-panel-visible');
+        });
       }
 
       document.getElementById('leftRedTeamTitle').textContent = cfg.redName;
@@ -2583,7 +2629,7 @@
           showCenterCard();
 
           const cell = state.board[state.selectedHexIndex];
-          const bank = TRIVIA_BANK[cell.letter] || [{ q: `سؤال بحرف ${cell.letter}`, a: cell.letter }];
+          const bank = getTriviaForLetter(cell.letter);
           const item = bank[cell.qIdx % bank.length];
 
           const backBtn = document.getElementById('centerCardBackBtn');
@@ -2617,7 +2663,6 @@
               const hasBuzzerWinner = Boolean(state.buzzedPlayer && state.buzzedPlayer.team);
               const isShownToAll = Boolean(state.questionVisibleToPlayers);
 
-              // Hide تحويل and إعطاء نقطة before عرض السؤال للكل; after clicking عرض السؤال للكل show تحويل and direct point buttons, and keep إعطاء نقطة hidden
               transferBtn.classList.toggle('hidden', !isShownToAll);
               revealAnsBtn.classList.add('hidden');
               livePointRow.classList.toggle('hidden', !isShownToAll);
@@ -2734,7 +2779,7 @@
 
         if (state.selectedHexIndex !== null && state.cardPhase !== 'none' && (state.questionVisibleToPlayers || state.cardPhase === 'answer')) {
           const cell = state.board[state.selectedHexIndex];
-          const bank = TRIVIA_BANK[cell.letter] || [{ q: `سؤال بحرف ${cell.letter}`, a: cell.letter }];
+          const bank = getTriviaForLetter(cell.letter);
           const item = bank[cell.qIdx % bank.length];
           playerRightQBox.classList.remove('hidden');
           document.getElementById('playerRightQuestionText').textContent = item.q;
